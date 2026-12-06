@@ -1,0 +1,28 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/core",
+    "crates/contracts",
+    "crates/world",
+    "crates/combat",
+    "crates/items",
+    "crates/content",
+    "crates/client",
+]
+
+[workspace.package]
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+# Internal crates only. External dependencies need the owner's approval (see CLAUDE.md).
+[workspace.dependencies]
+game-core = { path = "crates/core" }
+game-contracts = { path = "crates/contracts" }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+# Determinism guards (see CLAUDE.md). clippy.toml adds banned types/methods.
+float_arithmetic = "deny"

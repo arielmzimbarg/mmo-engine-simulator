@@ -1,0 +1,9 @@
+# Determinism guards enforced by `cargo clippy --workspace`.
+disallowed-types = [
+    { path = "std::collections::HashMap", reason = "iteration order is random; use BTreeMap" },
+    { path = "std::collections::HashSet", reason = "iteration order is random; use BTreeSet" },
+]
+disallowed-methods = [
+    { path = "std::time::SystemTime::now", reason = "no wall clock in the simulation" },
+    { path = "std::time::Instant::now", reason = "no wall clock in the simulation" },
+]

@@ -1,0 +1,2 @@
+# Data files, replays and sources are byte-exact: never convert line endings.
+* text=auto eol=lf
