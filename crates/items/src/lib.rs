@@ -1,14 +1,13 @@
-//! Items and crafting front: inventories, recipes, drops.
+//! Items front: inventories and drop rolls.
 //!
-//! Placeholder: no features yet. See CLAUDE.md before adding anything.
+//! - [`inventory`]: slot inventory with stack limits and a carry limit ([`Inventory`]).
+//!
+//! Item definitions (stack size, weight) come from the contract [`Catalog`]
+//! (`DataSet::items.records`); inventories store only ids and counts.
+
+pub mod inventory;
+
+pub use inventory::{Catalog, InvError, Inventory, Stack};
 
 /// Name of this front.
 pub const FRONT: &str = "items";
-
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn placeholder_crate_builds() {
-        assert_eq!(super::FRONT, "items");
-    }
-}
