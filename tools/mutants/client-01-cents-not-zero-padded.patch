@@ -1,0 +1,12 @@
+diff --git a/crates/client/src/money.rs b/crates/client/src/money.rs
+index 97b87ec..74bc723 100644
+--- a/crates/client/src/money.rs
++++ b/crates/client/src/money.rs
+@@ -23,6 +23,6 @@ pub fn format_money(money: Money) -> String {
+         out.push(d);
+     }
+     out.push('.');
+-    out.push_str(&format!("{frac:02}"));
++    out.push_str(&format!("{frac}"));
+     out
+ }

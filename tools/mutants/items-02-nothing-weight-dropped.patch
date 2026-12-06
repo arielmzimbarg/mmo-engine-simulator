@@ -1,0 +1,13 @@
+diff --git a/crates/items/src/drops.rs b/crates/items/src/drops.rs
+index 0ba01a8..b0ed18e 100644
+--- a/crates/items/src/drops.rs
++++ b/crates/items/src/drops.rs
+@@ -16,7 +16,7 @@ use game_core::{Rng, StreamId, Streams};
+ /// the same item may appear more than once (no merging).
+ pub fn roll_drops(table: &DropTable, rng: &mut Rng) -> Vec<(ItemId, u32)> {
+     let mut weights: Vec<u32> = table.entries.iter().map(|e| e.weight).collect();
+-    weights.push(table.nothing_weight);
++    weights.push(0);
+     let mut out = Vec::new();
+     for _ in 0..table.rolls {
+         let Some(i) = rng.weighted(&weights) else {
