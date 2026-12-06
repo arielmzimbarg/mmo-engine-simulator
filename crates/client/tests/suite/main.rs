@@ -2,5 +2,6 @@
 
 mod common;
 
+mod cli;
 mod money;
 mod render;
