@@ -5,10 +5,9 @@ use game_content::generate;
 use game_contracts::dataset::DataSet;
 use std::collections::{BTreeSet, VecDeque};
 
-/// Regions reachable from the first region, following links one way.
-fn reachable(data: &DataSet) -> BTreeSet<String> {
+/// Regions reachable from `start`, following each region's own link list.
+fn reachable(data: &DataSet, start: String) -> BTreeSet<String> {
     let regions = &data.regions.records;
-    let start = regions.keys().next().expect("at least one region").to_string();
     let mut seen = BTreeSet::from([start.clone()]);
     let mut queue = VecDeque::from([start]);
     while let Some(id) = queue.pop_front() {
@@ -29,7 +28,10 @@ fn every_region_is_reachable() {
             let data = generate(seed, params);
             assert_eq!(data.regions.records.len(), params.regions as usize);
             let all: BTreeSet<String> = data.regions.records.keys().map(|k| k.to_string()).collect();
-            assert_eq!(reachable(&data), all, "seed {seed} {params:?}: map not connected");
+            // From every region, so a link list missing its way back is caught too.
+            for start in &all {
+                assert_eq!(reachable(&data, start.clone()), all, "seed {seed} {params:?}: not connected from {start}");
+            }
         }
     }
 }
