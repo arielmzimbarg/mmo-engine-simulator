@@ -157,29 +157,99 @@ fn replay_detects_divergence_at_the_exact_tick() {
     assert!(matches!(replay::verify::<ToySim>(&bad), Err(ReplayError::SchemaMismatch { .. })));
 }
 
+/// Fixed inputs so the line layout of the replay text is known.
+fn small_replay() -> Replay<ToyAction> {
+    let inp = vec![
+        vec![],
+        vec![ToyAction::Transfer { from: 1, to: 2, amount: Money::from_cents(500) }, ToyAction::Shock { n: 1 }],
+        vec![ToyAction::Shock { n: 2 }],
+    ];
+    replay::record::<ToySim>(SEED, &inp).1
+}
+
+#[test]
+fn replay_actions_are_readable_text() {
+    let rep = small_replay();
+    let text = rep.to_text();
+    let c = |t: usize| rep.ticks[t - 1].checksum.to_string();
+    let expected = format!(
+        "replay 2\nseed {SEED}\nschema {GOLDEN_SCHEMA}\nstart {}\n\
+         tick 1 {}\n\
+         tick 2 {}\n  Transfer{{from=1 to=2 amount=500}}\n  Shock{{n=1}}\n\
+         tick 3 {}\n  Shock{{n=2}}\n",
+        rep.start,
+        c(1),
+        c(2),
+        c(3)
+    );
+    assert_eq!(text, expected);
+    assert_eq!(Replay::<ToyAction>::from_text(&text).unwrap(), rep);
+}
+
 #[test]
 fn replay_text_errors_carry_line_numbers() {
-    let (_, rep) = replay::record::<ToySim>(SEED, &inputs(3, 6));
-    let good = rep.to_text();
+    let good = small_replay().to_text();
     let lines: Vec<&str> = good.lines().collect();
+    assert_eq!(lines.len(), 10);
     let with = |n: usize, new: &str| {
         let mut l = lines.clone();
         l[n - 1] = new;
         l.join("\n") + "\n"
     };
     let cases = [
-        (with(1, "replay 2"), 1),
-        (with(2, "seed 01"), 2),
-        (with(3, "schema XYZ"), 3),
-        (with(4, "begin 0"), 4),
-        (with(5, "tick 2 0000000000000000"), 5),
-        (with(6, "tick 2 00"), 6),
-        (with(7, "tick 3 0000000000000000 zz"), 7),
-        (with(7, "tick 3 0000000000000000 07"), 7),
+        (with(1, "replay 1"), 1, "unsupported replay version"),
+        (with(2, "seed 01"), 2, "bad seed"),
+        (with(3, "schema XYZ"), 3, "schema"),
+        (with(4, "begin 0"), 4, "expected `start"),
+        (with(5, "tick 2 0000000000000000"), 5, "expected tick number 1"),
+        (with(5, "  Shock{n=1}"), 5, "action before the first `tick`"),
+        (with(6, "tick 2 00"), 6, "checksum"),
+        (with(6, &format!("{} Shock{{n=1}}", lines[5])), 6, "actions go on their own lines"),
+        (with(7, "   Shock{n=1}"), 7, "col 3"),
+        (with(7, "  Shock{n=01}"), 7, "col 11: `01` is not canonical; write `1`"),
+        (with(7, "  Shock {n=1}"), 7, "col 8"),
+        (with(7, "  Shock{n=1 }"), 7, "col 12"),
+        (with(7, "  Explode"), 7, "unknown ToyAction variant `Explode` (expected one of: Transfer, Shock)"),
+        (with(7, "  Transfer{from=1 amount=500 to=2}"), 7, "expected `to=`"),
+        (with(7, "  Transfer{from=1 to=2 amount=5.00}"), 7, "whole cents"),
+        (with(10, "Shock{n=2}"), 10, "expected `tick 4"),
     ];
-    for (text, line) in &cases {
+    for (text, line, msg) in &cases {
         let e = Replay::<ToyAction>::from_text(text).unwrap_err();
         assert_eq!(e.line, *line, "{e}");
+        assert!(e.message.contains(msg), "line {line}: `{}` lacks `{msg}`", e.message);
     }
     assert!(Replay::<ToyAction>::from_text(good.trim_end()).is_err(), "missing final newline");
+}
+
+/// Strictness by brute force: every single-character deletion, duplication or
+/// space insertion in the replay text either fails to parse or parses to a
+/// replay whose text is exactly the edited text (one spelling per value).
+#[test]
+fn replay_text_has_one_spelling() {
+    let good = small_replay().to_text();
+    let chars: Vec<char> = good.chars().collect();
+    let (mut rejected, mut total) = (0, 0);
+    for i in 0..chars.len() {
+        let mut edits = Vec::new();
+        let mut del = chars.clone();
+        del.remove(i);
+        edits.push(del);
+        let mut dup = chars.clone();
+        dup.insert(i, chars[i]);
+        edits.push(dup);
+        let mut sp = chars.clone();
+        sp.insert(i, ' ');
+        edits.push(sp);
+        for e in edits {
+            let t: String = e.into_iter().collect();
+            total += 1;
+            match Replay::<ToyAction>::from_text(&t) {
+                Err(_) => rejected += 1,
+                Ok(r) => assert_eq!(r.to_text(), t, "accepted a second spelling"),
+            }
+        }
+    }
+    assert_eq!(total, chars.len() * 3);
+    assert!(rejected > total * 9 / 10, "{rejected}/{total} rejected");
 }

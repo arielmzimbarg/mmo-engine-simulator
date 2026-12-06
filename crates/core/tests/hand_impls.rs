@@ -1,8 +1,8 @@
-//! Guard: state types get `Canon` only from `canon_struct!` / `canon_enum!`.
+//! Guard: state types get `Canon` and `Text` only from `canon_struct!` / `canon_enum!`.
 //!
 //! A hand-written impl can forget a variant or a field, and nothing would notice
 //! until two machines disagree. So this test scans every `.rs` file in the
-//! workspace and fails on any hand-written `Canon` impl that is not on the
+//! workspace and fails on any hand-written `Canon` or `Text` impl that is not on the
 //! allowlist below. The allowlist holds only leaf types (newtypes over an integer
 //! or a string) whose impls are covered by their own tests. Adding to it needs
 //! the owner's approval.
@@ -21,9 +21,9 @@ const ALLOWED: &[(&str, &str)] = &[
 ];
 
 /// Files that define the traits and their primitive impls.
-const TRAIT_HOMES: &[&str] = &["crates/core/src/canon.rs"];
+const TRAIT_HOMES: &[&str] = &["crates/core/src/canon.rs", "crates/core/src/text.rs"];
 
-const TRAITS: &[&str] = &["Canon"];
+const TRAITS: &[&str] = &["Canon", "Text"];
 
 fn workspace_root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../..").canonicalize().unwrap()
@@ -114,7 +114,9 @@ fn scanner_recognises_impl_spellings() {
         ("    impl game_core::canon::Canon for Bar {", Some("Bar")),
         ("impl $crate::canon::Canon for $name {", Some("$name")),
         ("impl<T: Canon> Canon for Wrap<T> {", Some("Wrap")),
+        ("impl Text for Foo {", Some("Foo")),
         ("impl NotCanon for Foo {", None),
+        ("impl fmt::Display for Foo {", None),
         ("// impl Canon for Foo", None),
         ("let x = 1; // Canon for Foo", None),
     ];

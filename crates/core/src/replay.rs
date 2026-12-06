@@ -5,28 +5,33 @@
 //! checksum of the full state after it. Re-running a replay must reproduce every
 //! checksum; [`verify`] reports the first tick that differs.
 //!
-//! Text format (version 1), one item per line, `\n` line endings:
+//! Text format (version 2), one item per line, `\n` line endings:
 //!
 //! ```text
-//! replay 1
+//! replay 2
 //! seed 42
 //! schema 0123456789abcdef
 //! start 0123456789abcdef
 //! tick 1 0123456789abcdef
-//! tick 2 0123456789abcdef 0a0b0c 01
+//! tick 2 0123456789abcdef
+//!   Transfer{from=1 to=2 amount=500}
+//!   Shock{n=2}
 //! ```
 //!
-//! `tick <n> <checksum> <action>...`: ticks are numbered from 1 with no gaps; each
-//! action is the lowercase hex of its canonical encoding. Checksums are 16 hex digits.
+//! `tick <n> <checksum>`: ticks are numbered from 1 with no gaps; checksums are
+//! 16 lowercase hex digits. The actions applied in a tick follow its line, one
+//! per line, indented by exactly two spaces, in the canonical [`Text`] form that
+//! `canon_enum!` generates (see [`crate::text`]).
 
-use crate::canon::{self, Canon, schema_hash};
+use crate::canon::{Canon, schema_hash};
 use crate::hash::{Checksum, parse_hex16};
+use crate::text::{self, Text};
 use std::fmt;
 
 /// A deterministic simulation. The whole state, including its random
 /// [`crate::Streams`], is the `Canon` value, so checksum and snapshot cover it all.
 pub trait Sim: Canon {
-    type Action: Canon + Clone + PartialEq + fmt::Debug;
+    type Action: Canon + Text + Clone + PartialEq + fmt::Debug;
 
     /// Initial state for a global seed.
     fn new(seed: u64) -> Self;
@@ -122,33 +127,22 @@ impl fmt::Display for ReplayParseError {
 
 impl std::error::Error for ReplayParseError {}
 
-fn hex(bytes: &[u8]) -> String {
-    bytes.iter().map(|b| format!("{b:02x}")).collect()
-}
+/// Indentation of an action line.
+const ACTION_INDENT: &str = "  ";
 
-fn unhex(s: &str) -> Option<Vec<u8>> {
-    if s.is_empty() || !s.len().is_multiple_of(2) {
-        return None;
-    }
-    if !s.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b)) {
-        return None;
-    }
-    (0..s.len()).step_by(2).map(|i| u8::from_str_radix(&s[i..i + 2], 16).ok()).collect()
-}
-
-impl<A: Canon> Replay<A> {
+impl<A: Text> Replay<A> {
     pub fn to_text(&self) -> String {
         let mut s = format!(
-            "replay 1\nseed {}\nschema {:016x}\nstart {}\n",
+            "replay 2\nseed {}\nschema {:016x}\nstart {}\n",
             self.seed, self.schema, self.start
         );
         for (i, t) in self.ticks.iter().enumerate() {
-            s.push_str(&format!("tick {} {}", i + 1, t.checksum));
+            s.push_str(&format!("tick {} {}\n", i + 1, t.checksum));
             for a in &t.actions {
-                s.push(' ');
-                s.push_str(&hex(&canon::to_bytes(a)));
+                s.push_str(ACTION_INDENT);
+                a.write_text(&mut s);
+                s.push('\n');
             }
-            s.push('\n');
         }
         s
     }
@@ -165,8 +159,8 @@ impl<A: Canon> Replay<A> {
                 .and_then(|r| r.strip_prefix(' '))
                 .ok_or_else(|| err(n, format!("expected `{key} ...`, found `{line}`")))
         };
-        if header(1, "replay")? != "1" {
-            return Err(err(1, "unsupported replay version (expected `replay 1`)".into()));
+        if header(1, "replay")? != "2" {
+            return Err(err(1, "unsupported replay version (expected `replay 2`)".into()));
         }
         let seed_s = header(2, "seed")?;
         let seed = seed_s
@@ -178,13 +172,23 @@ impl<A: Canon> Replay<A> {
             .ok_or_else(|| err(3, "schema must be 16 lowercase hex digits".into()))?;
         let start = Checksum::parse_hex(header(4, "start")?)
             .ok_or_else(|| err(4, "start checksum must be 16 lowercase hex digits".into()))?;
-        let mut ticks = Vec::new();
+        let mut ticks: Vec<TickRecord<A>> = Vec::new();
         for (i, line) in lines.iter().enumerate().skip(4) {
             let n = i + 1;
+            if let Some(action) = line.strip_prefix(ACTION_INDENT) {
+                let Some(tick) = ticks.last_mut() else {
+                    return Err(err(n, "action before the first `tick` line".into()));
+                };
+                let a = text::from_text::<A>(action).map_err(|e| {
+                    err(n, format!("action at col {}: {}", e.col + ACTION_INDENT.len(), e.what))
+                })?;
+                tick.actions.push(a);
+                continue;
+            }
             let want = ticks.len() + 1;
             let mut parts = line.split(' ');
             if parts.next() != Some("tick") {
-                return Err(err(n, format!("expected `tick {want} ...`")));
+                return Err(err(n, format!("expected `tick {want} ...` or an action indented by two spaces")));
             }
             let num = parts.next().unwrap_or("");
             if num != want.to_string() {
@@ -194,14 +198,10 @@ impl<A: Canon> Replay<A> {
                 .next()
                 .and_then(Checksum::parse_hex)
                 .ok_or_else(|| err(n, "tick checksum must be 16 lowercase hex digits".into()))?;
-            let mut actions = Vec::new();
-            for (k, tok) in parts.enumerate() {
-                let bytes = unhex(tok).ok_or_else(|| err(n, format!("action {} is not hex", k + 1)))?;
-                let a = canon::from_bytes::<A>(&bytes)
-                    .map_err(|e| err(n, format!("action {}: {e}", k + 1)))?;
-                actions.push(a);
+            if let Some(extra) = parts.next() {
+                return Err(err(n, format!("unexpected `{extra}` after the checksum (actions go on their own lines)")));
             }
-            ticks.push(TickRecord { actions, checksum });
+            ticks.push(TickRecord { actions: Vec::new(), checksum });
         }
         Ok(Replay { seed, schema, start, ticks })
     }

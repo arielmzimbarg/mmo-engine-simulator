@@ -8,6 +8,7 @@
 //! use [`EntityId`], a `u64` assigned by the simulation.
 
 use game_core::canon::{Canon, DecodeError, Reader};
+use game_core::text::{Text, TextError, TextReader};
 use std::fmt;
 
 /// Longest allowed slug.
@@ -67,6 +68,17 @@ macro_rules! define_id {
                 out.push_str(stringify!($name));
             }
         }
+
+        /// Text: the bare slug, e.g. `iron_sword`.
+        impl Text for $name {
+            fn write_text(&self, out: &mut String) {
+                out.push_str(&self.0)
+            }
+            fn read_text(r: &mut TextReader<'_>) -> Result<Self, TextError> {
+                let (at, a) = r.atom(concat!("a ", stringify!($name)))?;
+                $name::new(a).map_err(|what| r.error_at(at, what))
+            }
+        }
     };
 }
 
@@ -108,5 +120,14 @@ impl Canon for EntityId {
     }
     fn schema(out: &mut String) {
         out.push_str("EntityId");
+    }
+}
+
+impl Text for EntityId {
+    fn write_text(&self, out: &mut String) {
+        self.0.write_text(out)
+    }
+    fn read_text(r: &mut TextReader<'_>) -> Result<Self, TextError> {
+        Ok(EntityId(u64::read_text(r)?))
     }
 }

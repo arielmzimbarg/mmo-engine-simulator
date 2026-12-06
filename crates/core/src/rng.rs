@@ -9,6 +9,7 @@
 use crate::canon::{Canon, DecodeError, Reader};
 use crate::canon_struct;
 use crate::fixed::{Fixed, SCALE};
+use crate::text::{Text, TextError, TextReader};
 use std::collections::BTreeMap;
 
 /// SplitMix64 increment (golden ratio).
@@ -52,6 +53,15 @@ impl Canon for StreamId {
     }
     fn schema(out: &mut String) {
         out.push_str("StreamId");
+    }
+}
+
+impl Text for StreamId {
+    fn write_text(&self, out: &mut String) {
+        self.0.write_text(out)
+    }
+    fn read_text(r: &mut TextReader<'_>) -> Result<Self, TextError> {
+        Ok(StreamId(u64::read_text(r)?))
     }
 }
 
@@ -136,6 +146,16 @@ impl Canon for Rng {
     }
     fn schema(out: &mut String) {
         out.push_str("Rng");
+    }
+}
+
+/// Text: the generator state as a decimal `u64`.
+impl Text for Rng {
+    fn write_text(&self, out: &mut String) {
+        self.state.write_text(out)
+    }
+    fn read_text(r: &mut TextReader<'_>) -> Result<Self, TextError> {
+        Ok(Rng { state: u64::read_text(r)? })
     }
 }
 
