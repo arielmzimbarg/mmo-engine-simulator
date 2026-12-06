@@ -1,7 +1,6 @@
 //! Test-only simulation exercising every core piece. Not a game feature.
 
-use game_core::canon::{Canon, DecodeError, Reader};
-use game_core::{Fixed, Money, Rng, Sim, StreamId, Streams, canon_struct};
+use game_core::{Fixed, Money, Rng, Sim, StreamId, Streams, canon_enum, canon_struct};
 use std::collections::BTreeMap;
 
 canon_struct! {
@@ -15,42 +14,11 @@ canon_struct! {
     }
 }
 
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub enum ToyAction {
-    Transfer { from: u32, to: u32, amount: Money },
-    Shock(u32),
-}
-
-// Hand-written enum impl: exhaustive match, every field bound (CLAUDE.md rule).
-impl Canon for ToyAction {
-    fn encode(&self, out: &mut Vec<u8>) {
-        match self {
-            ToyAction::Transfer { from, to, amount } => {
-                0u8.encode(out);
-                from.encode(out);
-                to.encode(out);
-                amount.encode(out);
-            }
-            ToyAction::Shock(n) => {
-                1u8.encode(out);
-                n.encode(out);
-            }
-        }
-    }
-    fn decode(r: &mut Reader<'_>) -> Result<Self, DecodeError> {
-        let at = r.pos();
-        match u8::decode(r)? {
-            0 => Ok(ToyAction::Transfer {
-                from: u32::decode(r)?,
-                to: u32::decode(r)?,
-                amount: Money::decode(r)?,
-            }),
-            1 => Ok(ToyAction::Shock(u32::decode(r)?)),
-            t => Err(DecodeError { at, what: format!("bad ToyAction tag {t}") }),
-        }
-    }
-    fn schema(out: &mut String) {
-        out.push_str("ToyAction{Transfer{from:u32;to:u32;amount:Money;}Shock(u32)}");
+canon_enum! {
+    #[derive(Clone, Debug, PartialEq, Eq)]
+    pub enum ToyAction {
+        Transfer { from: u32, to: u32, amount: Money },
+        Shock { n: u32 },
     }
 }
 
@@ -80,7 +48,7 @@ impl Sim for ToySim {
                         *self.balances.get_mut(to).unwrap() = self.balances[to] + *amount;
                     }
                 }
-                ToyAction::Shock(n) => {
+                ToyAction::Shock { n } => {
                     let w = self.streams.get(StreamId::WORLD);
                     for _ in 0..*n {
                         let pct = w.range_inclusive(9_000, 11_000);
@@ -120,7 +88,7 @@ pub fn inputs(ticks: usize, gen_seed: u64) -> Vec<Vec<ToyAction>> {
         .map(|_| {
             (0..g.below(4))
                 .map(|_| match g.below(3) {
-                    0 => ToyAction::Shock(g.below(3) as u32 + 1),
+                    0 => ToyAction::Shock { n: g.below(3) as u32 + 1 },
                     _ => ToyAction::Transfer {
                         from: g.below(ACCOUNTS as u64) as u32,
                         to: g.below(ACCOUNTS as u64) as u32,

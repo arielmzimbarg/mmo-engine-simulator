@@ -139,7 +139,7 @@ fn replay_detects_divergence_at_the_exact_tick() {
     for t in [1usize, 37, 100] {
         // Tampered action.
         let mut bad = rep.clone();
-        bad.ticks[t - 1].actions.push(ToyAction::Shock(1));
+        bad.ticks[t - 1].actions.push(ToyAction::Shock { n: 1 });
         match replay::verify::<ToySim>(&bad) {
             Err(ReplayError::Divergence { tick, .. }) => assert_eq!(tick, t as u64),
             other => panic!("tick {t}: {other:?}"),

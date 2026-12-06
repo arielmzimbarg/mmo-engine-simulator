@@ -3,7 +3,7 @@
 //! - [`rng`]: seeded random streams, one per subsystem.
 //! - [`fixed`]: the one fixed-point type ([`Fixed`], scale 10 000).
 //! - [`money`]: integer money in cents ([`Money`]).
-//! - [`canon`]: canonical encoding and [`canon_struct!`] for state structs.
+//! - [`canon`]: canonical encoding, [`canon_struct!`] and [`canon_enum!`] for state types.
 //! - [`hash`]: FNV-1a and the state [`Checksum`].
 //! - [`snapshot`]: snapshot and restore of a whole state.
 //! - [`replay`]: the [`Sim`] trait and the replay format.
