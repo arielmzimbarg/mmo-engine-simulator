@@ -1,14 +1,12 @@
-//! World and economy front: regions, travel, markets, the player-driven economy.
+//! World and economy front: regions and travel (markets and the economy come later).
 //!
-//! Placeholder: no features yet. See CLAUDE.md before adding anything.
+//! - [`state`]: the data model (`WorldState`, `WorldAction`, `WorldEvent`).
+//!
+//! See CLAUDE.md before adding anything.
+
+pub mod state;
+
+pub use state::{Entity, Journey, RegionNode, WorldAction, WorldEvent, WorldEventRecord, WorldState};
 
 /// Name of this front.
 pub const FRONT: &str = "world";
-
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn placeholder_crate_builds() {
-        assert_eq!(super::FRONT, "world");
-    }
-}
