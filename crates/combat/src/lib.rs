@@ -1,14 +1,12 @@
-//! Combat front: turn-based fights between characters and enemies.
+//! Combat front: turn-based fights.
 //!
-//! Placeholder: no features yet. See CLAUDE.md before adding anything.
+//! First version: one 1-vs-1 fight, both sides attacking every round until one
+//! is defeated or the round cap is hit. Rules are in [`fight`]; state types in
+//! [`state`]. Random draws come only from the COMBAT stream (`StreamId::COMBAT`).
+
+pub mod state;
+
+pub use state::{CombatEvent, Fight, Fighter, Outcome, Stats};
 
 /// Name of this front.
 pub const FRONT: &str = "combat";
-
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn placeholder_crate_builds() {
-        assert_eq!(super::FRONT, "combat");
-    }
-}
