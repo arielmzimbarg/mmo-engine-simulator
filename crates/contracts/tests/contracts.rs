@@ -157,6 +157,8 @@ fn validation_errors_name_the_line() {
         ("prices.txt", "price = iron_ore 20 10 40", "price = iron_ore 20 30 40", "20 30 40", 1, 0, "floor <= base"),
         ("prices.txt", "[millbrook]", "[nowhere]", "[nowhere]", 1, 0, "unknown region"),
         ("characters.txt", "max_hp = 60", "max_hp = 0", "max_hp = 0", 1, 0, ">= 1"),
+        ("regions.txt", "spawn = wolf 1", "spawn = wolf 1\nlink = millbrook 6", "link = millbrook 6", 2, 0, "`link` must come before `spawn`"),
+        ("items.txt", "heal_hp = 0\n\n[wolf_pelt]", "heal_hp = 0\nname = Again\n\n[wolf_pelt]", "name = Again", 1, 0, "`name` must come before `heal_hp`"),
     ];
     let base = sample_texts();
     for &(file, find, replace, anchor, nth, offset, msg) in cases {
@@ -171,7 +173,7 @@ fn validation_errors_name_the_line() {
         assert!(e.message.contains(msg), "{e} (wanted `{msg}`)");
         assert!(e.to_string().starts_with(&format!("{file}:{line}: ")));
     }
-    assert_eq!(cases.len(), 34);
+    assert_eq!(cases.len(), 36);
 }
 
 #[test]
