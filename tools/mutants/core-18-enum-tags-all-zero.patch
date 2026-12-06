@@ -1,0 +1,13 @@
+diff --git a/crates/core/src/canon.rs b/crates/core/src/canon.rs
+index c3d79e9..e77b937 100644
+--- a/crates/core/src/canon.rs
++++ b/crates/core/src/canon.rs
+@@ -409,7 +409,7 @@ macro_rules! canon_enum {
+                     match self {
+                         $(
+                             $name::$variant { $($($field),*)? } => {
+-                                $crate::canon::Canon::encode(&(Tag::$variant as u8), out);
++                                $crate::canon::Canon::encode(&0u8, out);
+                                 $($( $crate::canon::Canon::encode($field, out); )*)?
+                             }
+                         )*

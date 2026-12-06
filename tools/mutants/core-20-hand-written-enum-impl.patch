@@ -1,0 +1,36 @@
+diff --git a/crates/core/src/rng.rs b/crates/core/src/rng.rs
+index 82fcb6a..7a47ed4 100644
+--- a/crates/core/src/rng.rs
++++ b/crates/core/src/rng.rs
+@@ -55,6 +55,31 @@ impl Canon for StreamId {
+     }
+ }
+ 
++/// Hand-written enum impl that forgets a field: the guard test must reject it.
++#[derive(Clone, PartialEq, Eq, Debug)]
++pub enum Draw {
++    Coin,
++    Die { sides: u32 },
++}
++
++impl Canon for Draw {
++    fn encode(&self, out: &mut Vec<u8>) {
++        match self {
++            Draw::Coin => 0u8.encode(out),
++            Draw::Die { .. } => 1u8.encode(out),
++        }
++    }
++    fn decode(r: &mut Reader<'_>) -> Result<Self, DecodeError> {
++        match u8::decode(r)? {
++            0 => Ok(Draw::Coin),
++            _ => Ok(Draw::Die { sides: 6 }),
++        }
++    }
++    fn schema(out: &mut String) {
++        out.push_str("Draw");
++    }
++}
++
+ /// One SplitMix64 generator.
+ #[derive(Clone, PartialEq, Eq, Debug)]
+ pub struct Rng {

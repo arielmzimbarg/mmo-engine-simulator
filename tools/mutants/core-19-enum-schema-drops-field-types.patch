@@ -1,0 +1,12 @@
+diff --git a/crates/core/src/canon.rs b/crates/core/src/canon.rs
+index c3d79e9..545b200 100644
+--- a/crates/core/src/canon.rs
++++ b/crates/core/src/canon.rs
+@@ -439,7 +439,6 @@ macro_rules! canon_enum {
+                         out.push_str(concat!(stringify!($variant), "{"));
+                         $($(
+                             out.push_str(concat!(stringify!($field), ":"));
+-                            <$ty as $crate::canon::Canon>::schema(out);
+                             out.push(';');
+                         )*)?
+                         out.push('}');

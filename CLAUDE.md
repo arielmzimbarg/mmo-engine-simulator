@@ -52,10 +52,13 @@ dev-dependencies). Internal path dependencies on `game-core`/`game-contracts` ar
 
 ## 3. State, checksum, snapshot, replay
 
-- Every state struct is declared with `game_core::canon_struct!`. The macro
-  generates the encoding from the field list, so **a field cannot be added
-  without being checksummed and snapshotted**. Hand-written `Canon` impls are only
-  for enums and must `match` exhaustively with every field bound (no `..`, no `_`).
+- Every state struct is declared with `game_core::canon_struct!` and every state
+  or action enum with `game_core::canon_enum!`. The macros generate the encoding
+  from the field and variant lists, so **a field or variant cannot be added
+  without being checksummed and snapshotted**. Hand-written `Canon` impls are
+  forbidden: `crates/core/tests/hand_impls.rs` scans the workspace and fails on
+  any impl outside its allowlist of leaf newtypes (adding to it needs the owner).
+- Enum tags are declaration order: append new variants, never reorder.
 - Checksum = FNV-1a 64 over the canonical encoding, in field declaration order.
 - A top-level simulation implements `game_core::Sim`; replays (seed, actions per
   tick, checksum per tick) come from `game_core::replay`.
