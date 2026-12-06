@@ -2,8 +2,12 @@
 //!
 //! See `docs/contracts.md`. **Any change to a contract bumps [`CONTRACTS_VERSION`].**
 
+pub mod dataset;
 pub mod error;
+pub mod events;
+pub mod format;
 pub mod ids;
+pub mod records;
 pub mod spec;
 pub mod types;
 

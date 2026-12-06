@@ -1,0 +1,82 @@
+# Sample items. Units: weight_g in grams, value_cents in cents, bonuses in points.
+contracts 0 items
+
+[healing_herb]
+name = Healing Herb
+kind = material
+stack_max = 99
+weight_g = 20
+value_cents = 15
+attack_bonus = 0
+defense_bonus = 0
+heal_hp = 0
+
+[health_potion]
+name = Health Potion
+kind = consumable
+stack_max = 20
+weight_g = 250
+value_cents = 120
+attack_bonus = 0
+defense_bonus = 0
+heal_hp = 30
+
+[iron_ingot]
+name = Iron Ingot
+kind = material
+stack_max = 50
+weight_g = 1000
+value_cents = 90
+attack_bonus = 0
+defense_bonus = 0
+heal_hp = 0
+
+[iron_ore]
+name = Iron Ore
+kind = material
+stack_max = 50
+weight_g = 1500
+value_cents = 25
+attack_bonus = 0
+defense_bonus = 0
+heal_hp = 0
+
+[iron_sword]
+name = Iron Sword
+kind = weapon
+stack_max = 1
+weight_g = 3200
+value_cents = 750
+attack_bonus = 8
+defense_bonus = 0
+heal_hp = 0
+
+[leather_armor]
+name = Leather Armor
+kind = armor
+stack_max = 1
+weight_g = 4500
+value_cents = 540
+attack_bonus = 0
+defense_bonus = 5
+heal_hp = 0
+
+[pickaxe]
+name = Pickaxe
+kind = tool
+stack_max = 1
+weight_g = 2800
+value_cents = 300
+attack_bonus = 2
+defense_bonus = -1
+heal_hp = 0
+
+[wolf_pelt]
+name = Wolf Pelt
+kind = material
+stack_max = 20
+weight_g = 600
+value_cents = 60
+attack_bonus = 0
+defense_bonus = 0
+heal_hp = 0

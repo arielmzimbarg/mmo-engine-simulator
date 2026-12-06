@@ -1,0 +1,24 @@
+# Sample enemies. Stats in points, crit_chance as a fraction 0..=1.
+contracts 0 enemies
+
+[bandit]
+name = Bandit
+level = 3
+max_hp = 45
+attack = 9
+defense = 4
+speed = 10
+crit_chance = 0.1
+xp = 30
+drops = bandit_loot
+
+[wolf]
+name = Grey Wolf
+level = 1
+max_hp = 22
+attack = 6
+defense = 1
+speed = 14
+crit_chance = 0.05
+xp = 12
+drops = wolf_loot

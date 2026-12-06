@@ -1,0 +1,12 @@
+# Sample event log: one event per line, `<tick> <kind> key=value ...`.
+contracts 0 events
+
+1 moved entity=1 from=millbrook to=wolfwood
+4 damage attacker=1 target=1001 amount=11 crit=false
+4 damage attacker=1001 target=1 amount=5 crit=false
+5 damage attacker=1 target=1001 amount=17 crit=true
+5 defeated entity=1001 by=1
+5 item_dropped region=wolfwood source=1001 item=wolf_pelt qty=2
+9 moved entity=1 from=wolfwood to=millbrook
+12 trade region=millbrook seller=1 buyer=2 item=wolf_pelt qty=2 unit_cents=65 tax_cents=7
+20 item_crafted crafter=2 recipe=brew_health_potion qty=1

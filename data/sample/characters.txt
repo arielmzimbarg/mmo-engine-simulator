@@ -1,0 +1,22 @@
+# Sample character archetypes: starting stats for a new character.
+contracts 0 characters
+
+[merchant]
+name = Merchant
+max_hp = 60
+attack = 4
+defense = 3
+speed = 9
+crit_chance = 0.02
+carry_g = 60000
+start_cents = 50000
+
+[warrior]
+name = Warrior
+max_hp = 110
+attack = 12
+defense = 8
+speed = 8
+crit_chance = 0.075
+carry_g = 40000
+start_cents = 10000

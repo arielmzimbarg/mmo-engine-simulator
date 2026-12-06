@@ -1,0 +1,26 @@
+# Sample regions. Links are two-way with equal travel_ticks.
+contracts 0 regions
+
+[ashford]
+name = Ashford Mines
+tax_rate = 0.02
+danger = 4
+link = millbrook 6
+link = wolfwood 4
+spawn = bandit 3
+spawn = wolf 1
+
+[millbrook]
+name = Millbrook
+tax_rate = 0.05
+danger = 0
+link = ashford 6
+link = wolfwood 3
+
+[wolfwood]
+name = Wolfwood
+tax_rate = 0
+danger = 2
+link = ashford 4
+link = millbrook 3
+spawn = wolf 5

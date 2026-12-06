@@ -1,0 +1,14 @@
+# Sample NPC price bands per region (cents): base floor ceiling.
+contracts 0 prices
+
+[ashford]
+price = iron_ore 20 10 40
+price = iron_ingot 85 50 150
+price = health_potion 150 90 260
+
+[millbrook]
+price = iron_ingot 100 60 160
+price = iron_sword 800 500 1400
+price = leather_armor 560 350 900
+price = health_potion 120 80 200
+price = wolf_pelt 70 40 110

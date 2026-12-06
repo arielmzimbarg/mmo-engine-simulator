@@ -1,0 +1,18 @@
+# Sample recipes. ticks = time for one craft.
+contracts 0 recipes
+
+[brew_health_potion]
+output = health_potion 1
+ticks = 3
+input = healing_herb 4
+
+[forge_iron_sword]
+output = iron_sword 1
+ticks = 12
+input = iron_ingot 3
+input = wolf_pelt 1
+
+[smelt_iron]
+output = iron_ingot 1
+ticks = 5
+input = iron_ore 2
