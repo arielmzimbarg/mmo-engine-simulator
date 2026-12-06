@@ -26,3 +26,8 @@ unsafe_code = "forbid"
 [workspace.lints.clippy]
 # Determinism guards (see CLAUDE.md). clippy.toml adds banned types/methods.
 float_arithmetic = "deny"
+
+# Line tables only: panics and backtraces keep file:line, and linking test
+# binaries (run once per planted bug by tools/mutants.sh) is much faster.
+[profile.dev]
+debug = "line-tables-only"

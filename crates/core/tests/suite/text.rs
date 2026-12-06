@@ -1,10 +1,8 @@
 //! Readable text form: hand-written expected spellings (reference), round trips,
 //! and rejection of every non-canonical spelling tried.
 
-#[allow(dead_code)]
-mod common;
 
-use common::{ToySim, inputs};
+use crate::common::{ToySim, inputs};
 use game_core::text::{Text, from_text, to_text};
 use game_core::{Fixed, Money, Sim, canon_enum, canon_struct};
 use std::collections::{BTreeMap, BTreeSet};

@@ -1,8 +1,7 @@
 //! Determinism, snapshot/restore and replay, on the test-only ToySim.
 
-mod common;
 
-use common::{ToyAction, ToySim, inputs};
+use crate::common::{ToyAction, ToySim, inputs};
 use game_core::canon::{schema_hash, schema_of};
 use game_core::replay::{self, ReplayError};
 use game_core::snapshot::SnapshotError;
