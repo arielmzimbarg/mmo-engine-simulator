@@ -12,10 +12,14 @@ pub mod canon;
 pub mod fixed;
 pub mod hash;
 pub mod money;
+pub mod replay;
 pub mod rng;
+pub mod snapshot;
 
 pub use canon::Canon;
 pub use fixed::Fixed;
 pub use hash::Checksum;
 pub use money::Money;
+pub use replay::{Replay, Sim};
 pub use rng::{Rng, StreamId, Streams};
+pub use snapshot::Snapshot;
