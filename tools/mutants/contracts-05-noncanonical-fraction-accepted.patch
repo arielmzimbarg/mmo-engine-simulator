@@ -1,0 +1,13 @@
+diff --git a/crates/contracts/src/format.rs b/crates/contracts/src/format.rs
+index 68797a0..67a4220 100644
+--- a/crates/contracts/src/format.rs
++++ b/crates/contracts/src/format.rs
+@@ -347,7 +347,7 @@ impl<'a> Val<'a> {
+     /// Fixed-point fraction in 0..=1, canonical text.
+     pub fn fraction(&self) -> Result<Fixed, ContractError> {
+         let v = Fixed::parse(self.text).map_err(|m| self.err(m))?;
+-        if v.to_string() != self.text {
++        if false && v.to_string() != self.text {
+             return Err(self.err(format!("`{}` is not canonical; write `{v}`", self.text)));
+         }
+         if v < Fixed::ZERO || v > Fixed::ONE {

@@ -1,0 +1,13 @@
+diff --git a/crates/contracts/src/format.rs b/crates/contracts/src/format.rs
+index 68797a0..d57711d 100644
+--- a/crates/contracts/src/format.rs
++++ b/crates/contracts/src/format.rs
+@@ -150,7 +150,7 @@ pub fn parse_blocks(file: &str, text: &str, spec: &RecordSpec) -> Result<Documen
+             if id == prev.id {
+                 return Err(err(n, format!("duplicate record `{id}` (first at line {})", prev.line)));
+             }
+-            if id < prev.id.as_str() {
++            if false && id < prev.id.as_str() {
+                 return Err(err(n, format!("record `{id}` is out of order: ids must be sorted, and it comes after `{}`", prev.id)));
+             }
+         }

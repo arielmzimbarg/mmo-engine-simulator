@@ -1,0 +1,13 @@
+diff --git a/crates/contracts/src/format.rs b/crates/contracts/src/format.rs
+index 68797a0..74ecd4c 100644
+--- a/crates/contracts/src/format.rs
++++ b/crates/contracts/src/format.rs
+@@ -234,7 +234,7 @@ fn check_keys(file: &str, spec: &RecordSpec, rec: &Record) -> Result<(), Contrac
+ /// Write a block file. Inverse of [`parse_blocks`] for every valid file.
+ pub fn write_blocks(spec: &RecordSpec, comments: &[String], records: &[(String, Vec<(&'static str, String)>)]) -> String {
+     let mut s = String::new();
+-    for c in comments {
++    for c in comments.iter().skip(1) {
+         s.push_str(c);
+         s.push('\n');
+     }

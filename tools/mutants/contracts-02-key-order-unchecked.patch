@@ -1,0 +1,13 @@
+diff --git a/crates/contracts/src/format.rs b/crates/contracts/src/format.rs
+index 68797a0..90b04c7 100644
+--- a/crates/contracts/src/format.rs
++++ b/crates/contracts/src/format.rs
+@@ -201,7 +201,7 @@ fn check_keys(file: &str, spec: &RecordSpec, rec: &Record) -> Result<(), Contrac
+             return Err(err(format!("unknown key `{}` in {} (allowed: {})", f.key, spec.kind, allowed.join(", "))));
+         };
+         match pos {
+-            Some(q) if p < q => {
++            Some(q) if p < q && false => {
+                 return Err(err(format!("key `{}` must come before `{}`", f.key, fields[q].key)));
+             }
+             Some(q) if p == q => {

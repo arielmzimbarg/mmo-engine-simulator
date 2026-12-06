@@ -1,0 +1,13 @@
+diff --git a/crates/contracts/src/format.rs b/crates/contracts/src/format.rs
+index 68797a0..29d8831 100644
+--- a/crates/contracts/src/format.rs
++++ b/crates/contracts/src/format.rs
+@@ -157,7 +157,7 @@ pub fn parse_blocks(file: &str, text: &str, spec: &RecordSpec) -> Result<Documen
+         let mut rec = Record { id: id.to_string(), line: n, fields: Vec::new() };
+         i += 1;
+         while i < lines.len() && !lines[i].is_empty() {
+-            rec.fields.push(parse_field_line(file, i + 1, lines[i])?);
++            rec.fields.push(parse_field_line(file, i, lines[i])?);
+             i += 1;
+         }
+         check_keys(file, spec, &rec)?;
