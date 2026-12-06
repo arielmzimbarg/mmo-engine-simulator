@@ -1,0 +1,13 @@
+diff --git a/crates/core/src/canon.rs b/crates/core/src/canon.rs
+index d937fc1..1b2649e 100644
+--- a/crates/core/src/canon.rs
++++ b/crates/core/src/canon.rs
+@@ -500,7 +500,7 @@ macro_rules! canon_enum {
+                                     out.push_str(if first { "{" } else { " " });
+                                     first = false;
+                                     out.push_str(concat!(stringify!($field), "="));
+-                                    $crate::text::Text::write_text($field, out);
++                                    let _ = $field;
+                                 )*)?
+                                 if !first {
+                                     out.push('}');

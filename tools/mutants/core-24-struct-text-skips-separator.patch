@@ -1,0 +1,14 @@
+diff --git a/crates/core/src/canon.rs b/crates/core/src/canon.rs
+index d937fc1..15fb5ea 100644
+--- a/crates/core/src/canon.rs
++++ b/crates/core/src/canon.rs
+@@ -362,9 +362,6 @@ macro_rules! canon_struct {
+                 out.push('{');
+                 let mut first = true;
+                 $(
+-                    if !first {
+-                        out.push(' ');
+-                    }
+                     first = false;
+                     out.push_str(concat!(stringify!($field), "="));
+                     $crate::text::Text::write_text(&self.$field, out);

@@ -1,0 +1,12 @@
+diff --git a/crates/core/src/text.rs b/crates/core/src/text.rs
+index cbce6ce..653d4c6 100644
+--- a/crates/core/src/text.rs
++++ b/crates/core/src/text.rs
+@@ -215,7 +215,6 @@ impl Text for String {
+         out.push('"');
+         for c in self.chars() {
+             match c {
+-                '"' => out.push_str("\\\""),
+                 '\\' => out.push_str("\\\\"),
+                 '\n' => out.push_str("\\n"),
+                 '\t' => out.push_str("\\t"),

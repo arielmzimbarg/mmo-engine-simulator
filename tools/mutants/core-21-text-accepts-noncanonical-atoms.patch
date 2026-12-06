@@ -1,0 +1,13 @@
+diff --git a/crates/core/src/text.rs b/crates/core/src/text.rs
+index cbce6ce..0a40703 100644
+--- a/crates/core/src/text.rs
++++ b/crates/core/src/text.rs
+@@ -137,7 +137,7 @@ impl<'a> TextReader<'a> {
+         let (at, a) = self.atom(what)?;
+         let v = parse(a).ok_or_else(|| self.error_at(at, format!("`{a}` is not {what}")))?;
+         let canon = write(&v);
+-        if canon != a {
++        if canon != a && false {
+             return Err(self.error_at(at, format!("`{a}` is not canonical; write `{canon}`")));
+         }
+         Ok(v)
