@@ -2,5 +2,6 @@
 
 mod common;
 
+mod drops;
 mod inventory;
 mod reference;
