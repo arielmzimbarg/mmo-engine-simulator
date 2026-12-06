@@ -9,7 +9,13 @@
 //! - [`replay`]: the [`Sim`] trait and the replay format.
 
 pub mod canon;
+pub mod fixed;
 pub mod hash;
+pub mod money;
+pub mod rng;
 
 pub use canon::Canon;
+pub use fixed::Fixed;
 pub use hash::Checksum;
+pub use money::Money;
+pub use rng::{Rng, StreamId, Streams};

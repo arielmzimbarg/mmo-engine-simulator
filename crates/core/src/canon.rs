@@ -233,11 +233,10 @@ impl<K: Canon + Ord, V: Canon> Canon for BTreeMap<K, V> {
         for _ in 0..len {
             let at = r.pos();
             let k = K::decode(r)?;
-            if let Some((last, _)) = m.last_key_value() {
-                if k <= *last {
+            if let Some((last, _)) = m.last_key_value()
+                && k <= *last {
                     return Err(DecodeError { at, what: "map keys not strictly ascending".into() });
                 }
-            }
             let v = V::decode(r)?;
             m.insert(k, v);
         }
@@ -265,11 +264,10 @@ impl<T: Canon + Ord> Canon for BTreeSet<T> {
         for _ in 0..len {
             let at = r.pos();
             let v = T::decode(r)?;
-            if let Some(last) = s.last() {
-                if v <= *last {
+            if let Some(last) = s.last()
+                && v <= *last {
                     return Err(DecodeError { at, what: "set items not strictly ascending".into() });
                 }
-            }
             s.insert(v);
         }
         Ok(s)
