@@ -66,6 +66,21 @@ writes back byte-identically:
 Every error is reported as `file:line: message`, e.g.
 `items.txt:14: stack_max: 0 is out of range (must be >= 1)`.
 
+You don't have to type the strict form by hand. Write a file loosely (any
+spacing, CRLF, keys and records in any order, `key=value`, `0.50`, `007`,
+comments anywhere, even no header) and run
+
+```sh
+cargo run -p game-contracts --bin contracts-fmt -- data/sample            # rewrite in place
+cargo run -p game-contracts --bin contracts-fmt -- --check data/sample    # exit 1 if not canonical
+```
+
+It rewrites the files canonically, but only if the whole directory then passes
+the strict loader; errors point at lines of your original file. Comments are
+moved to the top (it says so). It never changes ids or the text of values, and
+it does not migrate between contract versions. The strict loader itself never
+accepts the loose form. Details: `crates/contracts/src/fmt.rs`.
+
 ## Shared types
 
 `StatBlock` (characters and enemies): `max_hp`, `attack`, `defense`, `speed`,

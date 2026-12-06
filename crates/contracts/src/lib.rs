@@ -5,6 +5,8 @@
 pub mod dataset;
 pub mod error;
 pub mod events;
+pub mod fmt;
+pub mod fmt_cli;
 pub mod format;
 pub mod ids;
 pub mod records;
