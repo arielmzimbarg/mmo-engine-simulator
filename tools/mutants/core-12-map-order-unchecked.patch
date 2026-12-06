@@ -1,0 +1,13 @@
+diff --git a/crates/core/src/canon.rs b/crates/core/src/canon.rs
+index 2ea6689..1404345 100644
+--- a/crates/core/src/canon.rs
++++ b/crates/core/src/canon.rs
+@@ -234,7 +234,7 @@ impl<K: Canon + Ord, V: Canon> Canon for BTreeMap<K, V> {
+             let at = r.pos();
+             let k = K::decode(r)?;
+             if let Some((last, _)) = m.last_key_value()
+-                && k <= *last {
++                && k <= *last && false {
+                     return Err(DecodeError { at, what: "map keys not strictly ascending".into() });
+                 }
+             let v = V::decode(r)?;

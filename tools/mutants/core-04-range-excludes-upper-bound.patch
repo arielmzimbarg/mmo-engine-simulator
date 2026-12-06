@@ -1,0 +1,13 @@
+diff --git a/crates/core/src/rng.rs b/crates/core/src/rng.rs
+index 82fcb6a..2d5df23 100644
+--- a/crates/core/src/rng.rs
++++ b/crates/core/src/rng.rs
+@@ -97,7 +97,7 @@ impl Rng {
+     /// Uniform in `lo..=hi`. Panics if `lo > hi`.
+     pub fn range_inclusive(&mut self, lo: i64, hi: i64) -> i64 {
+         assert!(lo <= hi, "Rng::range_inclusive({lo}, {hi})");
+-        let span = (hi as i128 - lo as i128 + 1) as u128;
++        let span = (hi as i128 - lo as i128) as u128;
+         if span > u64::MAX as u128 {
+             return self.next_u64() as i64;
+         }

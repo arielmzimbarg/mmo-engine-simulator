@@ -1,0 +1,12 @@
+diff --git a/crates/core/src/rng.rs b/crates/core/src/rng.rs
+index 82fcb6a..aa520d6 100644
+--- a/crates/core/src/rng.rs
++++ b/crates/core/src/rng.rs
+@@ -161,6 +161,6 @@ impl Streams {
+     /// The stream for `id`, created from `(seed, id)` on first use.
+     pub fn get(&mut self, id: StreamId) -> &mut Rng {
+         let seed = self.seed;
+-        self.streams.entry(id).or_insert_with(|| Rng::for_stream(seed, id))
++        self.streams.entry(id).or_insert_with(|| Rng::for_stream(seed, StreamId::WORLD))
+     }
+ }

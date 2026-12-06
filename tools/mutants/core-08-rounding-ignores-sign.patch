@@ -1,0 +1,13 @@
+diff --git a/crates/core/src/fixed.rs b/crates/core/src/fixed.rs
+index 4a3b65b..1b65cef 100644
+--- a/crates/core/src/fixed.rs
++++ b/crates/core/src/fixed.rs
+@@ -33,7 +33,7 @@ pub fn div_round(n: i128, d: i128) -> Option<i64> {
+     let q = n / d; // truncates toward zero
+     let r = n % d;
+     let q = if 2 * r.unsigned_abs() >= d.unsigned_abs() {
+-        if (n < 0) != (d < 0) { q - 1 } else { q + 1 }
++        if (n < 0) != (d < 0) { q + 1 } else { q + 1 }
+     } else {
+         q
+     };

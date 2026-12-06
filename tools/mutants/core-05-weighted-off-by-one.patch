@@ -1,0 +1,13 @@
+diff --git a/crates/core/src/rng.rs b/crates/core/src/rng.rs
+index 82fcb6a..84024ed 100644
+--- a/crates/core/src/rng.rs
++++ b/crates/core/src/rng.rs
+@@ -118,7 +118,7 @@ impl Rng {
+         }
+         let mut r = self.below(total);
+         for (i, &w) in weights.iter().enumerate() {
+-            if r < w as u64 {
++            if r <= w as u64 {
+                 return Some(i);
+             }
+             r -= w as u64;

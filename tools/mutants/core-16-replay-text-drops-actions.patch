@@ -1,0 +1,13 @@
+diff --git a/crates/core/src/replay.rs b/crates/core/src/replay.rs
+index b83b058..754df75 100644
+--- a/crates/core/src/replay.rs
++++ b/crates/core/src/replay.rs
+@@ -144,7 +144,7 @@ impl<A: Canon> Replay<A> {
+         );
+         for (i, t) in self.ticks.iter().enumerate() {
+             s.push_str(&format!("tick {} {}", i + 1, t.checksum));
+-            for a in &t.actions {
++            for a in t.actions.iter().take(1) {
+                 s.push(' ');
+                 s.push_str(&hex(&canon::to_bytes(a)));
+             }

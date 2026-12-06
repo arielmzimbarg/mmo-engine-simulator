@@ -1,0 +1,13 @@
+diff --git a/crates/core/src/hash.rs b/crates/core/src/hash.rs
+index b9fdd2a..a831f6d 100644
+--- a/crates/core/src/hash.rs
++++ b/crates/core/src/hash.rs
+@@ -9,7 +9,7 @@ use std::fmt;
+ /// FNV-1a 64 offset basis.
+ pub const FNV_OFFSET: u64 = 0xcbf2_9ce4_8422_2325;
+ /// FNV-1a 64 prime.
+-pub const FNV_PRIME: u64 = 0x0000_0100_0000_01b3;
++pub const FNV_PRIME: u64 = 0x0000_0100_0000_01b5;
+ 
+ /// Streaming FNV-1a 64 hasher.
+ #[derive(Clone, Debug)]

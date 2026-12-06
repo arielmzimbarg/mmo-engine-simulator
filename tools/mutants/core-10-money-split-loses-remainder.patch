@@ -1,0 +1,13 @@
+diff --git a/crates/core/src/money.rs b/crates/core/src/money.rs
+index 5a3e7eb..c14cda6 100644
+--- a/crates/core/src/money.rs
++++ b/crates/core/src/money.rs
+@@ -52,7 +52,7 @@ impl Money {
+         let n = parts as i64;
+         let base = self.0.div_euclid(n);
+         let extra = self.0.rem_euclid(n);
+-        (0..n).map(|i| Money(base + i64::from(i < extra))).collect()
++        (0..n).map(|i| Money(base)).collect()
+     }
+ }
+ 

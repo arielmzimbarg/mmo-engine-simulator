@@ -1,0 +1,13 @@
+diff --git a/crates/core/src/rng.rs b/crates/core/src/rng.rs
+index 82fcb6a..c258cb4 100644
+--- a/crates/core/src/rng.rs
++++ b/crates/core/src/rng.rs
+@@ -129,7 +129,7 @@ impl Rng {
+ 
+ impl Canon for Rng {
+     fn encode(&self, out: &mut Vec<u8>) {
+-        self.state.encode(out)
++        0u64.encode(out)
+     }
+     fn decode(r: &mut Reader<'_>) -> Result<Self, DecodeError> {
+         Ok(Rng { state: u64::decode(r)? })

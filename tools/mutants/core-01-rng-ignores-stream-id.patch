@@ -1,0 +1,13 @@
+diff --git a/crates/core/src/rng.rs b/crates/core/src/rng.rs
+index 82fcb6a..2aafd4b 100644
+--- a/crates/core/src/rng.rs
++++ b/crates/core/src/rng.rs
+@@ -69,7 +69,7 @@ impl Rng {
+ 
+     /// The stream `id` under global seed `seed`.
+     pub const fn for_stream(seed: u64, id: StreamId) -> Rng {
+-        Rng { state: mix64(mix64(seed ^ SEED_SALT) ^ mix64(id.0 ^ STREAM_SALT)) }
++        Rng { state: mix64(mix64(seed ^ SEED_SALT) ^ mix64(STREAM_SALT)) }
+     }
+ 
+     pub const fn state(&self) -> u64 {

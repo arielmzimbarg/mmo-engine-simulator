@@ -1,0 +1,13 @@
+diff --git a/crates/core/src/fixed.rs b/crates/core/src/fixed.rs
+index 4a3b65b..d0a7311 100644
+--- a/crates/core/src/fixed.rs
++++ b/crates/core/src/fixed.rs
+@@ -145,7 +145,7 @@ impl fmt::Display for Fixed {
+         if frac == 0 {
+             write!(f, "{sign}{int}")
+         } else {
+-            let digits = format!("{frac:0width$}", width = DECIMALS);
++            let digits = format!("{frac}");
+             write!(f, "{sign}{int}.{}", digits.trim_end_matches('0'))
+         }
+     }
