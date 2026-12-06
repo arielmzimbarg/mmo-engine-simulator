@@ -69,7 +69,9 @@ dev-dependencies). Internal path dependencies on `game-core`/`game-contracts` ar
   (type, field, unit, file format) bumps `CONTRACTS_VERSION`**, updates
   `docs/contracts.md`, and re-pins the fingerprint; tests fail otherwise.
 - Data files are canonical text: they must load, validate, and write back
-  byte-identically. Validation errors give `file:line`.
+  byte-identically. Validation errors give `file:line`. Write them loosely if you
+  like and run `contracts-fmt` (below) to make them canonical; the strict loader
+  never accepts the loose form.
 
 ## 5. How we work
 
@@ -84,10 +86,32 @@ dev-dependencies). Internal path dependencies on `game-core`/`game-contracts` ar
 5. **End every step on checks with numbers**: tests passed, mutants caught/total,
    golden checksums, sample files round-tripped. Report them and stop.
 
+## 6. Parallel work
+
+Each front works on its own branch, `front/<name>` (`front/world`,
+`front/combat`, `front/items`, `front/content`, `front/client`), branched from
+`main`. A separate checkout per front: `bash tools/worktrees.sh` creates
+`../game-<name>` worktrees for all five.
+
+- **A front edits only its own crate**, `crates/<name>/`. Nothing else: not
+  `game-core`, not another front, not `CLAUDE.md`, `Cargo.toml` or `tools/`.
+  Changes to shared code are requested from the owner and land on `main`.
+- **Contract changes go in their own commit.** A commit that touches
+  `crates/contracts/`, `docs/contracts.md` or `data/` touches nothing else and
+  bumps `CONTRACTS_VERSION` (with the docs and the re-pinned fingerprint). Code
+  that uses the new contract comes in a later commit. On a front branch such a
+  commit is a proposal: it lands on `main` only after the owner approves it, and
+  the other fronts rebase onto it.
+- `bash tools/check-commits.sh` checks both rules for every commit in
+  `main..HEAD` and must pass before a front branch is merged.
+
 ## Commands
 
 ```sh
 cargo test --workspace                       # all tests
 cargo clippy --workspace --all-targets       # determinism lints
 bash tools/mutants.sh                        # planted bugs must all be caught
+bash tools/check-commits.sh                  # scope rules for main..HEAD (section 6)
+cargo run -p game-contracts --bin contracts-fmt -- [--check] data/sample
+                                             # rewrite loose data files canonically
 ```
