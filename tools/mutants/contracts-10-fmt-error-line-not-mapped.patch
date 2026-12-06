@@ -1,0 +1,13 @@
+diff --git a/crates/contracts/src/fmt.rs b/crates/contracts/src/fmt.rs
+index c9cfd1a..8280a86 100644
+--- a/crates/contracts/src/fmt.rs
++++ b/crates/contracts/src/fmt.rs
+@@ -48,7 +48,7 @@ impl Formatted {
+         if e.line >= 1
+             && let Some(&orig) = self.origin.get(e.line - 1)
+         {
+-            e.line = orig;
++            let _ = orig;
+         }
+         e
+     }

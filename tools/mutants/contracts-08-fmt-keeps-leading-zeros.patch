@@ -1,0 +1,13 @@
+diff --git a/crates/contracts/src/fmt.rs b/crates/contracts/src/fmt.rs
+index c9cfd1a..4075c60 100644
+--- a/crates/contracts/src/fmt.rs
++++ b/crates/contracts/src/fmt.rs
+@@ -124,7 +124,7 @@ pub fn canonical_number(tok: &str) -> String {
+     };
+     let is_digits = |s: &str| !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit());
+     if is_digits(body) {
+-        let digits = body.trim_start_matches('0');
++        let digits = body;
+         let digits = if digits.is_empty() { "0" } else { digits };
+         return if neg && digits != "0" { format!("-{digits}") } else { digits.to_string() };
+     }

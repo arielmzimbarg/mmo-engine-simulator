@@ -1,0 +1,12 @@
+diff --git a/crates/contracts/src/fmt.rs b/crates/contracts/src/fmt.rs
+index c9cfd1a..596fef8 100644
+--- a/crates/contracts/src/fmt.rs
++++ b/crates/contracts/src/fmt.rs
+@@ -327,7 +327,6 @@ fn format_records(file: &str, spec: &RecordSpec, lines: &[Line], front: &mut Fro
+     let header_n = if front.header_line > 0 { front.header_line } else { records.first().map_or(1, |r| r.n) };
+     push(&mut text, format!("contracts {CONTRACTS_VERSION} {}", spec.kind), header_n);
+     for rec in &mut records {
+-        rec.fields.sort_by_key(|f| f.pos);
+         push(&mut text, String::new(), rec.n.saturating_sub(1).max(1));
+         push(&mut text, format!("[{}]", rec.id), rec.n);
+         for f in &rec.fields {
