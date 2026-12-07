@@ -1,0 +1,12 @@
+diff --git a/crates/core/src/replay.rs b/crates/core/src/replay.rs
+--- a/crates/core/src/replay.rs
++++ b/crates/core/src/replay.rs
+@@ -180,7 +180,7 @@
+         .map(|p| SetupDiff { name: p.name.clone(), recorded: Some(p.hash), given: find(&p.name) })
+         .collect();
+     for (name, hash) in given {
+-        if !recorded.iter().any(|p| p.name == *name) {
++        if false && !recorded.iter().any(|p| p.name == *name) {
+             diff.push(SetupDiff { name: name.to_string(), recorded: None, given: Some(*hash) });
+         }
+     }

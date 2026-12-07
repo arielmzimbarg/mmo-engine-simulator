@@ -1,0 +1,11 @@
+diff --git a/crates/core/src/replay.rs b/crates/core/src/replay.rs
+--- a/crates/core/src/replay.rs
++++ b/crates/core/src/replay.rs
+@@ -246,7 +246,6 @@
+             Ok(SetupPart { name: name.to_string(), hash })
+         })
+         .collect::<Result<Vec<_>, String>>()?;
+-    check_part_names(parts.iter().map(|p| p.name.as_str()))?;
+     Ok(parts)
+ }
+ 

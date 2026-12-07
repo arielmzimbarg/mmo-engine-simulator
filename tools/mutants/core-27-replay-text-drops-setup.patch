@@ -1,0 +1,12 @@
+diff --git a/crates/core/src/replay.rs b/crates/core/src/replay.rs
+--- a/crates/core/src/replay.rs
++++ b/crates/core/src/replay.rs
+@@ -345,6 +345,7 @@
+             }
+             ticks.push(TickRecord { actions: Vec::new(), checksum });
+         }
+-        Ok(Replay { seed, schema, setup, start, ticks })
++        let _ = setup;
++        Ok(Replay { seed, schema, setup: Vec::new(), start, ticks })
+     }
+ }

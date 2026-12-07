@@ -1,0 +1,14 @@
+diff --git a/crates/core/src/replay.rs b/crates/core/src/replay.rs
+--- a/crates/core/src/replay.rs
++++ b/crates/core/src/replay.rs
+@@ -195,10 +195,6 @@
+     if replay.schema != expected {
+         return Err(ReplayError::SchemaMismatch { expected, found: replay.schema });
+     }
+-    let parts = setup_diff(&replay.setup, &S::setup_parts(setup));
+-    if !parts.is_empty() {
+-        return Err(ReplayError::SetupMismatch { parts });
+-    }
+     let mut sim = S::new(replay.seed, setup);
+     let actual = Checksum::of(&sim);
+     if actual != replay.start {

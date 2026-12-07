@@ -2,7 +2,7 @@
 //! and rejection of every non-canonical spelling tried.
 
 
-use crate::common::{ToySim, inputs};
+use crate::common::{ToySim, inputs, START};
 use game_core::text::{Text, from_text, to_text};
 use game_core::{Fixed, Money, Sim, canon_enum, canon_struct};
 use std::collections::{BTreeMap, BTreeSet};
@@ -128,7 +128,7 @@ fn every_string_char_round_trips() {
 /// form too, and it round-trips after 200 ticks of play.
 #[test]
 fn whole_state_round_trips_as_text() {
-    let mut s = ToySim::new(7);
+    let mut s = ToySim::new(7, &START);
     for a in inputs(200, 9) {
         s.tick(&a);
         let t = to_text(&s);

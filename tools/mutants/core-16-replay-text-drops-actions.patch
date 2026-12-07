@@ -1,9 +1,8 @@
 diff --git a/crates/core/src/replay.rs b/crates/core/src/replay.rs
-index 3c70adb..1e54f50 100644
 --- a/crates/core/src/replay.rs
 +++ b/crates/core/src/replay.rs
-@@ -138,7 +138,7 @@ impl<A: Text> Replay<A> {
-         );
+@@ -262,7 +262,7 @@
+         s.push_str(&format!("\nstart {}\n", self.start));
          for (i, t) in self.ticks.iter().enumerate() {
              s.push_str(&format!("tick {} {}\n", i + 1, t.checksum));
 -            for a in &t.actions {

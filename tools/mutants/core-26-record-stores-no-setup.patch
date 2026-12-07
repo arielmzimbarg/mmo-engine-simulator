@@ -1,0 +1,13 @@
+diff --git a/crates/core/src/replay.rs b/crates/core/src/replay.rs
+--- a/crates/core/src/replay.rs
++++ b/crates/core/src/replay.rs
+@@ -151,7 +151,8 @@
+     if let Err(what) = check_part_names(setup.iter().map(|p| p.name.as_str())) {
+         panic!("Sim::setup_parts: {what}");
+     }
+-    (sim, Replay { seed, schema: schema_hash::<S>(), setup, start, ticks })
++    let _ = setup;
++    (sim, Replay { seed, schema: schema_hash::<S>(), setup: Vec::new(), start, ticks })
+ }
+ 
+ /// Every name valid (`a-z`, then `a-z`, `0-9` or `_`) and used once.

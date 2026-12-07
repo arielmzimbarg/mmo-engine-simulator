@@ -1,0 +1,18 @@
+diff --git a/crates/core/src/replay.rs b/crates/core/src/replay.rs
+--- a/crates/core/src/replay.rs
++++ b/crates/core/src/replay.rs
+@@ -285,14 +285,6 @@
+         };
+         match header(1, "replay")? {
+             "4" => {}
+-            "2" => {
+-                return Err(err(
+-                    1,
+-                    "`replay 2` files do not record the setup they were made with, so they \
+-                     can't be verified; record the game again (current format: `replay 4`)"
+-                        .into(),
+-                ));
+-            }
+             "3" => {
+                 return Err(err(
+                     1,

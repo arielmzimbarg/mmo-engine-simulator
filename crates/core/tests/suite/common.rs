@@ -1,5 +1,7 @@
 //! Test-only simulation exercising every core piece. Not a game feature.
 
+use game_core::canon::to_bytes;
+use game_core::hash::fnv64;
 use game_core::{Fixed, Money, Rng, Sim, StreamId, Streams, canon_enum, canon_struct};
 use std::collections::BTreeMap;
 
@@ -24,17 +26,31 @@ canon_enum! {
 
 pub const ACCOUNTS: u32 = 5;
 
+/// ToySim's setup: every account's starting balance. The tests use [`START`];
+/// a real setup (not `()`) so replay tests can tell setups apart.
+pub const START: Money = Money::from_cents(100_000);
+
+/// ToySim's only setup part, `start`: FNV-1a of the balance's canonical bytes.
+pub fn start_hash(start: &Money) -> u64 {
+    fnv64(&to_bytes(start))
+}
+
 impl Sim for ToySim {
     type Action = ToyAction;
+    type Setup = Money;
 
-    fn new(seed: u64) -> Self {
+    fn new(seed: u64, start: &Money) -> Self {
         ToySim {
             tick: 0,
             streams: Streams::new(seed),
-            balances: (0..ACCOUNTS).map(|a| (a, Money::from_cents(100_000))).collect(),
+            balances: (0..ACCOUNTS).map(|a| (a, *start)).collect(),
             price: Fixed::ONE,
             log: Vec::new(),
         }
+    }
+
+    fn setup_parts(start: &Money) -> Vec<(&'static str, u64)> {
+        vec![("start", start_hash(start))]
     }
 
     fn tick(&mut self, actions: &[ToyAction]) {
