@@ -1,7 +1,8 @@
 diff --git a/crates/core/src/replay.rs b/crates/core/src/replay.rs
+index 28d62a6..9ffc3ff 100644
 --- a/crates/core/src/replay.rs
 +++ b/crates/core/src/replay.rs
-@@ -195,10 +195,6 @@
+@@ -216,10 +216,7 @@ pub fn verify<S: Sim>(replay: &Replay<S::Action>, setup: &S::Setup) -> Result<S,
      if replay.schema != expected {
          return Err(ReplayError::SchemaMismatch { expected, found: replay.schema });
      }
@@ -9,6 +10,7 @@ diff --git a/crates/core/src/replay.rs b/crates/core/src/replay.rs
 -    if !parts.is_empty() {
 -        return Err(ReplayError::SetupMismatch { parts });
 -    }
-     let mut sim = S::new(replay.seed, setup);
-     let actual = Checksum::of(&sim);
-     if actual != replay.start {
++    let _ = setup_diff;
+     verify_from(S::new(replay.seed, setup), replay, S::tick)
+ }
+ 

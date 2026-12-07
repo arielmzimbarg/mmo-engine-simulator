@@ -1,10 +1,10 @@
 diff --git a/crates/core/src/replay.rs b/crates/core/src/replay.rs
-index b83b058..e6ed7a1 100644
+index 28d62a6..e9e2ea0 100644
 --- a/crates/core/src/replay.rs
 +++ b/crates/core/src/replay.rs
-@@ -100,7 +100,7 @@ pub fn verify<S: Sim>(replay: &Replay<S::Action>) -> Result<S, ReplayError> {
+@@ -243,7 +243,7 @@ pub fn verify_from<S: Canon, A>(
      for (i, rec) in replay.ticks.iter().enumerate() {
-         sim.tick(&rec.actions);
+         tick(&mut sim, &rec.actions);
          let actual = Checksum::of(&sim);
 -        if actual != rec.checksum {
 +        if i + 1 == replay.ticks.len() && actual != rec.checksum {

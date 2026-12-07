@@ -1,13 +1,15 @@
 diff --git a/crates/core/src/replay.rs b/crates/core/src/replay.rs
+index 28d62a6..2fce251 100644
 --- a/crates/core/src/replay.rs
 +++ b/crates/core/src/replay.rs
-@@ -151,7 +151,8 @@
-     if let Err(what) = check_part_names(setup.iter().map(|p| p.name.as_str())) {
+@@ -151,8 +151,8 @@ pub fn record<S: Sim>(seed: u64, setup: &S::Setup, inputs: &[Vec<S::Action>]) ->
+     if let Err(what) = check_part_names(setup_parts.iter().map(|p| p.name.as_str())) {
          panic!("Sim::setup_parts: {what}");
      }
--    (sim, Replay { seed, schema: schema_hash::<S>(), setup, start, ticks })
-+    let _ = setup;
-+    (sim, Replay { seed, schema: schema_hash::<S>(), setup: Vec::new(), start, ticks })
+-    let (sim, mut replay) = record_from(seed, S::new(seed, setup), inputs, S::tick);
+-    replay.setup = setup_parts;
++    let (sim, replay) = record_from(seed, S::new(seed, setup), inputs, S::tick);
++    let _ = setup_parts;
+     (sim, replay)
  }
  
- /// Every name valid (`a-z`, then `a-z`, `0-9` or `_`) and used once.
