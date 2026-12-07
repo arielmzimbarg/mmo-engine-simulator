@@ -9,6 +9,10 @@ version = "0.0.0"
 [[package]]
 name = "game-combat"
 version = "0.0.0"
+dependencies = [
+ "game-contracts",
+ "game-core",
+]
 
 [[package]]
 name = "game-content"
@@ -32,3 +36,7 @@ version = "0.0.0"
 [[package]]
 name = "game-world"
 version = "0.0.0"
+dependencies = [
+ "game-contracts",
+ "game-core",
+]
