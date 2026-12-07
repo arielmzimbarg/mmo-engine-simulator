@@ -1,0 +1,14 @@
+# Purify cures poison, stun and silence, but not sleep.
+# Rule: Purify ends every ailment of its target.
+
+--- a/crates/combat/src/fight.rs
++++ b/crates/combat/src/fight.rs
+@@ -763,7 +763,7 @@
+                         let target = self.team(side)[t].id;
+                         self.events.push(CombatEvent::Healed { healer: id, target, amount });
+                     }
+-                    _ => self.cure(side, t, Ailment::ALL),
++                    _ => self.cure(side, t, [Ailment::Poison, Ailment::Stun, Ailment::Silence]),
+                 }
+             }
+         }

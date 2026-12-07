@@ -1,0 +1,14 @@
+# FightResult::rng is the stream where the fight began, not where it ended.
+# Rule: the result carries the final stream.
+
+--- a/crates/combat/src/fight.rs
++++ b/crates/combat/src/fight.rs
+@@ -620,7 +620,7 @@
+             rounds: self.round,
+             events: self.game_events(),
+             xp: self.xp_earned(),
+-            rng: self.rng.clone(),
++            rng: self.stream_start.clone(),
+             drops: Vec::new(),
+             fight: self,
+         }

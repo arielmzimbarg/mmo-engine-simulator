@@ -1,0 +1,14 @@
+# Defeated enemies are revived along with the players.
+# Rule: only players are revived.
+
+--- a/crates/combat/src/fight.rs
++++ b/crates/combat/src/fight.rs
+@@ -583,7 +583,7 @@
+             self.share_xp();
+         }
+         if self.defeated_players == DefeatedPlayers::Revive {
+-            for p in self.players.iter_mut().filter(|p| p.is_defeated()) {
++            for p in self.players.iter_mut().chain(self.enemies.iter_mut()).filter(|p| p.is_defeated()) {
+                 p.hp = REVIVE_HP;
+                 self.events.push(CombatEvent::Revived { entity: p.id, hp: REVIVE_HP });
+             }

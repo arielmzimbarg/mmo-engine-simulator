@@ -1,0 +1,14 @@
+# A guarded hit can deal 0 damage: the 'at least 1' is dropped.
+# Rule: guarded damage is max(1, damage / GUARD_DIVISOR).
+
+--- a/crates/combat/src/fight.rs
++++ b/crates/combat/src/fight.rs
+@@ -233,7 +233,7 @@
+ 
+ /// Damage taken by a defending fighter: `max(1, damage / GUARD_DIVISOR)`.
+ pub fn guarded_damage(damage: u32) -> u32 {
+-    (damage / GUARD_DIVISOR).max(1)
++    damage / GUARD_DIVISOR
+ }
+ 
+ /// Why an [`Order`] is invalid. Not state: never stored.

@@ -1,0 +1,14 @@
+# A hit that defeats its target still marks it jolted.
+# Rule: only survivors are jolted.
+
+--- a/crates/combat/src/fight.rs
++++ b/crates/combat/src/fight.rs
+@@ -823,7 +823,7 @@
+         let removed = amount.min(target.hp);
+         target.hp -= removed;
+         let (entity, defeated) = (target.id, target.is_defeated());
+-        if !defeated && (crit || affinity == Some(Affinity::Weak)) {
++        if crit || affinity == Some(Affinity::Weak) {
+             target.jolted = target.jolted.max(amount);
+         }
+         let attacker = &mut self.team_mut(side)[i];

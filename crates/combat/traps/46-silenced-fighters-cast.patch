@@ -1,0 +1,14 @@
+# A fighter silenced during the round still uses its ordered skill.
+# Rule: the skill is blocked (SkillBlocked, turn lost).
+
+--- a/crates/combat/src/fight.rs
++++ b/crates/combat/src/fight.rs
+@@ -711,7 +711,7 @@
+                 self.team_mut(side)[i].fled = escaped;
+                 self.events.push(CombatEvent::FleeAttempted { entity: id, escaped });
+             }
+-            Action::UseSkill { skill, .. } if actor.has(Ailment::Silence) => {
++            Action::UseSkill { skill, .. } if actor.has(Ailment::Silence) && false => {
+                 self.events.push(CombatEvent::SkillBlocked { entity: id, skill: *skill });
+             }
+             Action::UseSkill { skill, target } => {

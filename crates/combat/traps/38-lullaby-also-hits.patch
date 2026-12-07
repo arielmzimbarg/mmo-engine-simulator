@@ -1,0 +1,18 @@
+# Lullaby also hits each opponent (damage, crit draw, and the hit wakes
+# sleepers).
+# Rule: Lullaby deals no damage.
+
+--- a/crates/combat/src/fight.rs
++++ b/crates/combat/src/fight.rs
+@@ -750,7 +750,10 @@
+                     (0..self.team(side.other()).len()).filter(|&t| self.team(side.other())[t].is_active()).collect();
+                 for t in targets {
+                     match skill {
+-                        Skill::Lullaby => self.inflict(id, side.other(), t, &lullaby_sleep()),
++                        Skill::Lullaby => {
++                            self.hit(side, i, t, Blow::Attack);
++                            self.inflict(id, side.other(), t, &lullaby_sleep())
++                        }
+                         _ => self.hit(side, i, t, Blow::Skill(skill)),
+                     }
+                 }

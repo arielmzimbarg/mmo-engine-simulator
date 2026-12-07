@@ -1,0 +1,14 @@
+# Sweep and Lullaby also reach opponents already defeated or fled.
+# Rule: they affect every opponent ACTIVE when the skill starts.
+
+--- a/crates/combat/src/fight.rs
++++ b/crates/combat/src/fight.rs
+@@ -747,7 +747,7 @@
+             }
+             Reach::AllOpponents => {
+                 let targets: Vec<usize> =
+-                    (0..self.team(side.other()).len()).filter(|&t| self.team(side.other())[t].is_active()).collect();
++                    (0..self.team(side.other()).len()).collect();
+                 for t in targets {
+                     match skill {
+                         Skill::Lullaby => self.inflict(id, side.other(), t, &lullaby_sleep()),

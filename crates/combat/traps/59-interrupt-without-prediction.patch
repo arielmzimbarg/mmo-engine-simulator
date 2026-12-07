@@ -1,0 +1,15 @@
+# The AI silences its target whenever it knows any skill, without
+# predicting whether it is about to cast.
+# Rule: silence only if the target's own tactics would cast at its next turn.
+
+--- a/crates/combat/src/tactics.rs
++++ b/crates/combat/src/tactics.rs
+@@ -284,7 +284,7 @@
+         if !self.predicting
+             && self.ready(me, Skill::Silence)
+             && can_land(target, Ailment::Silence)
+-            && self.about_to_cast(side, target)
++            && !target.skills.is_empty()
+         {
+             return skill(Skill::Silence, at);
+         }

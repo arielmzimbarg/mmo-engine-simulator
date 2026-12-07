@@ -1,0 +1,14 @@
+# Hard fighters panic and flee like Normal ones.
+# Rule 3: Hard braces instead of panicking.
+
+--- a/crates/combat/src/tactics.rs
++++ b/crates/combat/src/tactics.rs
+@@ -235,7 +235,7 @@
+         }
+ 
+         // 3. Panic (Normal), 4. Brace.
+-        if !hard && panics(me) {
++        if panics(me) {
+             return Action::Flee;
+         }
+         if me.jolted > 0 && me.jolted >= me.hp {

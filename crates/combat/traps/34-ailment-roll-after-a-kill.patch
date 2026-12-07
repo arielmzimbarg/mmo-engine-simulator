@@ -1,0 +1,17 @@
+# VenomStrike/ShieldBash roll their ailment even when the hit defeated the
+# target (an extra draw, and an ailment on a fallen fighter).
+# Rule: the ailment is tried only if the target is still active after the hit.
+
+--- a/crates/combat/src/fight.rs
++++ b/crates/combat/src/fight.rs
+@@ -739,9 +739,7 @@
+                     Skill::Silence => Some(silence_skill()),
+                     _ => None,
+                 };
+-                if let Some(inf) = inflicts
+-                    && self.team(side.other())[t].is_active()
+-                {
++                if let Some(inf) = inflicts {
+                     self.inflict(id, side.other(), t, &inf);
+                 }
+             }

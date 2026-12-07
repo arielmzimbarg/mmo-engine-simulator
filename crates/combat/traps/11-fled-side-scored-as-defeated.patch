@@ -1,0 +1,15 @@
+# A side that fled is scored as defeated: Won for the other side instead
+# of Fled for that side.
+# Rule: Won only if ALL fighters of the side are defeated, else Fled.
+
+--- a/crates/combat/src/fight.rs
++++ b/crates/combat/src/fight.rs
+@@ -638,7 +638,7 @@
+         for side in [Side::Players, Side::Enemies] {
+             let team = self.team(side);
+             if !team.iter().any(Fighter::is_active) {
+-                return if team.iter().all(Fighter::is_defeated) {
++                return if true {
+                     Outcome::Won { side: side.other() }
+                 } else {
+                     Outcome::Fled { side }

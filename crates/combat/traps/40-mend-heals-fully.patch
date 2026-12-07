@@ -1,0 +1,13 @@
+# Mend heals the target's full max hp instead of MEND_HEAL_PERCENT of it.
+# Rule: Mend heals max(1, max_hp * MEND_HEAL_PERCENT / 100), capped.
+
+--- a/crates/combat/src/skills.rs
++++ b/crates/combat/src/skills.rs
+@@ -197,6 +197,6 @@
+ /// Hit points a `Mend` restores to a fighter with `max_hp` (before the cap):
+ /// `max(1, max_hp * MEND_HEAL_PERCENT / 100)`.
+ pub fn mend_amount(max_hp: u32) -> u32 {
+-    let amount = (u64::from(max_hp) * u64::from(MEND_HEAL_PERCENT) / 100).max(1);
++    let amount = u64::from(max_hp);
+     u32::try_from(amount).unwrap_or(u32::MAX)
+ }

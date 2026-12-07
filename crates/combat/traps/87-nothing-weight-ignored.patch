@@ -1,0 +1,13 @@
+# The nothing weight is left out of the pick: every roll drops something.
+# Rule: each roll picks an entry or nothing, nothing with weight nothing_weight.
+
+--- a/crates/combat/src/loot.rs
++++ b/crates/combat/src/loot.rs
+@@ -67,7 +67,6 @@
+ /// Roll `table` with `rng` (the LOOT stream). See the module docs.
+ pub fn roll_drop_table(table: &DropTable, rng: &mut Rng) -> Vec<(ItemId, u32)> {
+     let mut weights: Vec<u32> = table.entries.iter().map(|e| e.weight).collect();
+-    weights.push(table.nothing_weight);
+     let mut out = Vec::new();
+     for _ in 0..table.rolls {
+         let Some(i) = rng.weighted(&weights) else {

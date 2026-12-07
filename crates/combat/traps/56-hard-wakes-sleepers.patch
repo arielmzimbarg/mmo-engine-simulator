@@ -1,0 +1,14 @@
+# Hard does not mind waking a sleeping opponent.
+# Rule: Hard puts last a sleeper the hit would not defeat.
+
+--- a/crates/combat/src/tactics.rs
++++ b/crates/combat/src/tactics.rs
+@@ -267,7 +267,7 @@
+         let hits = |t: &Fighter| t.hp.div_ceil(damage(t));
+         let target = if hard {
+             let healer = |t: &Fighter| !(t.skills.contains_key(&Skill::Mend) || t.skills.contains_key(&Skill::Purify));
+-            let wakes = |t: &Fighter| t.has(Ailment::Sleep) && damage(t) < t.hp;
++            let wakes = |t: &Fighter| t.has(Ailment::Sleep) && damage(t) < t.hp && false;
+             self.foes(side).min_by_key(|t| (wakes(t), hits(t), healer(t), Reverse(damage(t)), t.hp))
+         } else {
+             self.foes(side).min_by_key(|t| (hits(t), Reverse(damage(t)), t.hp))

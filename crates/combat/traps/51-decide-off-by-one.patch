@@ -1,0 +1,15 @@
+# Fight::decide judges the next turn as if it were in the round just played
+# (cooldowns and predictions one round late).
+# Rule: decide() looks at round self.round + 1.
+
+--- a/crates/combat/src/tactics.rs
++++ b/crates/combat/src/tactics.rs
+@@ -135,7 +135,7 @@
+     /// target is picked only when the attack happens.)
+     pub fn decide(&self, id: EntityId) -> Option<Action> {
+         let (side, i) = self.locate(id)?;
+-        (!self.is_over() && self.team(side)[i].is_active()).then(|| self.decide_for(side, i, self.round + 1))
++        (!self.is_over() && self.team(side)[i].is_active()).then(|| self.decide_for(side, i, self.round))
+     }
+ 
+     /// The tactics of `team(side)[i]`, which is active, for a turn in round `now`.

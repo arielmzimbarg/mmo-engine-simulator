@@ -1,0 +1,14 @@
+# Fight::new removes the ailments fighters bring (so AilmentsAfterFight::Keep
+# carries nothing into the next fight).
+# Rule: Fight::new keeps the ailments a fighter brings.
+
+--- a/crates/combat/src/fight.rs
++++ b/crates/combat/src/fight.rs
+@@ -351,6 +351,7 @@
+             f.guarding = false;
+             f.damage_dealt = 0;
+             f.xp_earned = 0;
++            f.ailments.clear();
+             f.jolted = 0;
+         }
+         Fight {

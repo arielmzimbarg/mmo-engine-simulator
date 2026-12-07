@@ -1,0 +1,15 @@
+# Poison damage is not credited to the poisoner's damage_dealt (it then
+# misses out on the top-damage XP bonus).
+# Rule: the source's damage_dealt grows by the hit points poison removes.
+
+--- a/crates/combat/src/ailments.rs
++++ b/crates/combat/src/ailments.rs
+@@ -100,7 +100,7 @@
+             let defeated = fighter.is_defeated();
+             if let Some((s, j)) = self.locate(poison.source) {
+                 let source = &mut self.team_mut(s)[j];
+-                source.damage_dealt = source.damage_dealt.saturating_add(u64::from(removed));
++                let _ = (&source, removed);
+             }
+             self.events.push(CombatEvent::PoisonDamage { source: poison.source, target: id, amount: poison.power });
+             if defeated {

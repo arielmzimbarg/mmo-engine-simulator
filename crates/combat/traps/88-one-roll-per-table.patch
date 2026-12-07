@@ -1,0 +1,14 @@
+# A table is rolled once, whatever its rolls.
+# Rule: a table is rolled `rolls` times.
+
+--- a/crates/combat/src/loot.rs
++++ b/crates/combat/src/loot.rs
+@@ -69,7 +69,7 @@
+     let mut weights: Vec<u32> = table.entries.iter().map(|e| e.weight).collect();
+     weights.push(table.nothing_weight);
+     let mut out = Vec::new();
+-    for _ in 0..table.rolls {
++    for _ in 0..table.rolls.min(1) {
+         let Some(i) = rng.weighted(&weights) else {
+             continue;
+         };

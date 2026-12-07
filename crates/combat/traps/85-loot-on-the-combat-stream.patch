@@ -1,0 +1,14 @@
+# Drops are rolled on the COMBAT stream instead of LOOT.
+# Rule: loot draws only from the LOOT stream.
+
+--- a/crates/combat/src/fight.rs
++++ b/crates/combat/src/fight.rs
+@@ -427,7 +427,7 @@
+     pub fn finish(self, streams: &mut Streams, tables: &BTreeMap<DropTableId, DropTable>) -> FightResult {
+         self.check_drop_tables(tables);
+         self.return_stream(streams);
+-        let drops = self.roll_drops(streams.get(StreamId::LOOT), tables);
++        let drops = self.roll_drops(streams.get(StreamId::COMBAT), tables);
+         FightResult { drops, ..self.into_result() }
+     }
+ 

@@ -1,0 +1,17 @@
+# Core's verify_from does not check the starting state, so a fight replay
+# verified from another starting fight is only noticed at round 1, or never.
+# (Planted in core: combat's replay is a thin wrapper over it.)
+# Rule: the initial fight's checksum must be the replay's start.
+
+--- a/crates/core/src/replay.rs
++++ b/crates/core/src/replay.rs
+@@ -127,9 +127,6 @@
+     }
+     let mut sim = initial;
+     let actual = Checksum::of(&sim);
+-    if actual != replay.start {
+-        return Err(ReplayError::Divergence { tick: 0, expected: replay.start, actual });
+-    }
+     for (i, rec) in replay.ticks.iter().enumerate() {
+         tick(&mut sim, &rec.actions);
+         let actual = Checksum::of(&sim);

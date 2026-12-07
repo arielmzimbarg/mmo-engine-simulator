@@ -1,0 +1,15 @@
+# Fight::begin takes a fresh COMBAT stream for the seed instead of the game's
+# current one.
+# Rule: begin takes the stream where it stands now.
+
+--- a/crates/combat/src/fight.rs
++++ b/crates/combat/src/fight.rs
+@@ -394,7 +394,7 @@
+     /// Hand the stream back with [`Fight::return_stream`] when the fight is
+     /// over, so the next fight continues it. Panics as [`Fight::new`].
+     pub fn begin(players: Vec<Fighter>, enemies: Vec<Fighter>, streams: &mut Streams) -> Fight {
+-        let rng = streams.get(StreamId::COMBAT).clone();
++        let rng = Streams::new(streams.seed()).get(StreamId::COMBAT).clone();
+         Fight::new(players, enemies, rng)
+     }
+ 

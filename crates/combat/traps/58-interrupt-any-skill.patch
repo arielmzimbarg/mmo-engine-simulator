@@ -1,0 +1,14 @@
+# The AI silences a target about to cast ANY skill, not only INTERRUPT_SKILLS.
+# Rule: only heals, cures and area skills are worth a silence.
+
+--- a/crates/combat/src/tactics.rs
++++ b/crates/combat/src/tactics.rs
+@@ -204,7 +204,7 @@
+         let j = self.fight.team(side.other()).iter().position(|f| f.id == t.id).expect("in the fight");
+         let theirs = Plan { fight: self.fight, now: self.now + 1, predicting: true };
+         let move_ = theirs.plan(side.other(), j, hard);
+-        matches!(move_, Action::UseSkill { skill, .. } if INTERRUPT_SKILLS.contains(&skill))
++        matches!(move_, Action::UseSkill { .. })
+     }
+ 
+     /// Rules 2 to 13 for Normal and Hard (see the module docs).

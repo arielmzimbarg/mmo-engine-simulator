@@ -1,0 +1,14 @@
+# Fighters never retreat from opponents far above their level.
+# Rule 1: flee opponents FLEE_LEVEL_GAP+ levels above.
+
+--- a/crates/combat/src/tactics.rs
++++ b/crates/combat/src/tactics.rs
+@@ -143,7 +143,7 @@
+         let me = &self.team(side)[i];
+         // 1. Retreat.
+         let strongest = self.foes(side).map(|t| t.level).max().expect("an opponent is active");
+-        if strongest >= me.level.saturating_add(FLEE_LEVEL_GAP) {
++        if false && strongest >= me.level.saturating_add(FLEE_LEVEL_GAP) {
+             return Action::Flee;
+         }
+         match me.tactics {

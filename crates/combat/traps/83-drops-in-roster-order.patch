@@ -1,0 +1,20 @@
+# Defeated enemies roll in roster order instead of the order they fell.
+# Rule: drops are rolled in defeat order.
+
+--- a/crates/combat/src/loot.rs
++++ b/crates/combat/src/loot.rs
+@@ -85,13 +85,7 @@
+ impl Fight {
+     /// The enemies defeated in this fight, in the order they fell.
+     pub fn defeated_enemies(&self) -> Vec<EntityId> {
+-        self.events
+-            .iter()
+-            .filter_map(|e| match e {
+-                CombatEvent::Defeated { entity, .. } if self.enemies.iter().any(|f| f.id == *entity) => Some(*entity),
+-                _ => None,
+-            })
+-            .collect()
++        self.enemies.iter().filter(|f| f.is_defeated()).map(|f| f.id).collect()
+     }
+ 
+     /// Panics unless every defeated enemy's drop table is in `tables`.

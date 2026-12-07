@@ -1,0 +1,13 @@
+# Hard uses Sweep even when an opponent is asleep (waking it).
+# Rule: Hard sweeps only if no opponent is asleep.
+
+--- a/crates/combat/src/tactics.rs
++++ b/crates/combat/src/tactics.rs
+@@ -254,7 +254,6 @@
+         }
+         if self.ready(me, Skill::Sweep)
+             && self.foes(side).count() >= AREA_MIN_TARGETS
+-            && (!hard || !self.foes(side).any(|t| t.has(Ailment::Sleep)))
+         {
+             return skill(Skill::Sweep, None);
+         }

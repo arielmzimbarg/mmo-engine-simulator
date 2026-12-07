@@ -1,0 +1,14 @@
+# Normal/Hard targeting ignores affinities (no exploiting weaknesses).
+# Rule 8: damage estimates include the target's affinity.
+
+--- a/crates/combat/src/tactics.rs
++++ b/crates/combat/src/tactics.rs
+@@ -261,7 +261,7 @@
+ 
+         // 8. Target.
+         let damage = |t: &Fighter| {
+-            let d = affinity_damage(attack_damage(me.stats.attack, t.stats.defense, false), t.affinity(me.element));
++            let d = attack_damage(me.stats.attack, t.stats.defense, false);
+             if t.guarding { guarded_damage(d) } else { d }
+         };
+         let hits = |t: &Fighter| t.hp.div_ceil(damage(t));

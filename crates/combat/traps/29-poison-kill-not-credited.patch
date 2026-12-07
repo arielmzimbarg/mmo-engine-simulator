@@ -1,0 +1,14 @@
+# A poison defeat is recorded as 'by' the victim itself instead of the poisoner.
+# Rule: Defeated by the source of the poison.
+
+--- a/crates/combat/src/ailments.rs
++++ b/crates/combat/src/ailments.rs
+@@ -104,7 +104,7 @@
+             }
+             self.events.push(CombatEvent::PoisonDamage { source: poison.source, target: id, amount: poison.power });
+             if defeated {
+-                self.events.push(CombatEvent::Defeated { entity: id, by: poison.source });
++                self.events.push(CombatEvent::Defeated { entity: id, by: id });
+                 return false;
+             }
+             self.use_turn_of(side, i, Ailment::Poison);

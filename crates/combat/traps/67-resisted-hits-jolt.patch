@@ -1,0 +1,14 @@
+# A resisted hit jolts the target (any affinity, not only a weakness).
+# Rule: only crits and hits on a weakness jolt.
+
+--- a/crates/combat/src/fight.rs
++++ b/crates/combat/src/fight.rs
+@@ -823,7 +823,7 @@
+         let removed = amount.min(target.hp);
+         target.hp -= removed;
+         let (entity, defeated) = (target.id, target.is_defeated());
+-        if !defeated && (crit || affinity == Some(Affinity::Weak)) {
++        if !defeated && (crit || affinity.is_some()) {
+             target.jolted = target.jolted.max(amount);
+         }
+         let attacker = &mut self.team_mut(side)[i];

@@ -1,0 +1,15 @@
+# The AI of a silenced fighter still picks skills (which are then refused
+# or blocked).
+# Rule: a skill is ready only if the fighter is not silenced.
+
+--- a/crates/combat/src/tactics.rs
++++ b/crates/combat/src/tactics.rs
+@@ -189,7 +189,7 @@
+ 
+     /// Whether `me` can use `skill` in this turn.
+     fn ready(&self, me: &Fighter, skill: Skill) -> bool {
+-        !me.has(Ailment::Silence) && me.skills.get(&skill).is_some_and(|&r| r <= self.now)
++        me.skills.get(&skill).is_some_and(|&r| r <= self.now)
+     }
+ 
+     /// Whether opponent `t` (of side `side.other()`), by its own tactics, would

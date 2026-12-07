@@ -1,0 +1,14 @@
+# Defeated players share the XP too (survivor = 'not fled' instead of 'active').
+# Rule: a defeated player earns nothing.
+
+--- a/crates/combat/src/fight.rs
++++ b/crates/combat/src/fight.rs
+@@ -594,7 +594,7 @@
+     /// The XP of the defeated enemies, shared among the surviving players.
+     fn share_xp(&mut self) {
+         let pool: u64 = self.enemies.iter().filter(|e| e.is_defeated()).map(|e| u64::from(e.xp)).sum();
+-        let survivors: Vec<usize> = (0..self.players.len()).filter(|&i| self.players[i].is_active()).collect();
++        let survivors: Vec<usize> = (0..self.players.len()).filter(|&i| !self.players[i].fled).collect();
+         let damage: Vec<u64> = survivors.iter().map(|&i| self.players[i].damage_dealt).collect();
+         for (&i, xp) in survivors.iter().zip(split_xp(pool, &damage)) {
+             let p = &mut self.players[i];

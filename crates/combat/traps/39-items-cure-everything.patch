@@ -1,0 +1,14 @@
+# A supportive item cures every ailment, not only those in its `cures`.
+# Rule: the item ends the ailments in its cures list.
+
+--- a/crates/combat/src/fight.rs
++++ b/crates/combat/src/fight.rs
+@@ -695,7 +695,7 @@
+                     let healed = self.heal(side, t, effect.heal_hp);
+                     let target = self.team(side)[t].id;
+                     self.events.push(CombatEvent::ItemUsed { user: id, target, item: item.clone(), healed });
+-                    self.cure(side, t, effect.cures.iter().copied());
++                    self.cure(side, t, Ailment::ALL);
+                 }
+             }
+             Action::Flee => {

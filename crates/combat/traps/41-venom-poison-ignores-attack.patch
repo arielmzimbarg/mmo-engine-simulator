@@ -1,0 +1,14 @@
+# VenomStrike's poison always does 1 per turn, whatever the striker's attack.
+# Rule: poison per turn = max(1, attack * VENOM_STRIKE_POISON_PERCENT / 100).
+
+--- a/crates/combat/src/skills.rs
++++ b/crates/combat/src/skills.rs
+@@ -175,7 +175,7 @@
+         ailment: Ailment::Poison,
+         chance: VENOM_STRIKE_POISON_CHANCE,
+         turns: VENOM_STRIKE_POISON_TURNS,
+-        power: u32::try_from(power).unwrap_or(u32::MAX),
++        power: u32::try_from(power.min(1)).unwrap_or(u32::MAX),
+     }
+ }
+ 

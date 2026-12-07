@@ -1,0 +1,14 @@
+# Easy attacks the opponent with the MOST hit points.
+# Rule: Easy attacks the weakest (fewest hp).
+
+--- a/crates/combat/src/tactics.rs
++++ b/crates/combat/src/tactics.rs
+@@ -151,7 +151,7 @@
+             Tactics::Easy if panics(me) => Action::Flee,
+             Tactics::Wild => Action::Attack { target: None },
+             Tactics::Easy => {
+-                let weakest = self.foes(side).min_by_key(|t| t.hp).expect("an opponent is active");
++                let weakest = self.foes(side).max_by_key(|t| t.hp).expect("an opponent is active");
+                 Action::Attack { target: Some(weakest.id) }
+             }
+             Tactics::Normal => Plan { fight: self, now, predicting: false }.plan(side, i, false),

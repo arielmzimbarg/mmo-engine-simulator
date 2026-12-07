@@ -1,0 +1,14 @@
+# On a tie for most damage, the whole bonus goes to the first tied player.
+# Rule: tied top damage dealers share the bonus evenly.
+
+--- a/crates/combat/src/xp.rs
++++ b/crates/combat/src/xp.rs
+@@ -43,7 +43,7 @@
+     let bonus = if top > 0 { (u128::from(pool) * u128::from(TOP_DAMAGE_BONUS_PERCENT) / 100) as u64 } else { 0 };
+     let mut shares = even_split(pool - bonus, damage.len());
+     let tops: Vec<usize> = (0..damage.len()).filter(|&i| damage[i] == top).collect();
+-    for (&i, extra) in tops.iter().zip(even_split(bonus, tops.len())) {
++    for (&i, extra) in tops.iter().take(1).zip([bonus]) {
+         shares[i] += extra;
+     }
+     shares

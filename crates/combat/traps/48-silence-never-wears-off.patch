@@ -1,0 +1,13 @@
+# Silence never loses a turn: it lasts for the rest of the fight.
+# Rule: at the end of each of its turns, a silence loses one turn.
+
+--- a/crates/combat/src/ailments.rs
++++ b/crates/combat/src/ailments.rs
+@@ -126,7 +126,6 @@
+     pub(crate) fn end_turn(&mut self, side: Side, i: usize) {
+         let fighter = &self.team(side)[i];
+         if fighter.is_active() && fighter.has(Ailment::Silence) {
+-            self.use_turn_of(side, i, Ailment::Silence);
+         }
+     }
+ 

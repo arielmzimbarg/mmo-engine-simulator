@@ -1,0 +1,14 @@
+# The drop tables are checked only after the COMBAT stream was handed back:
+# a missing table leaves the game half-updated.
+# Rule: everything is checked before anything changes.
+
+--- a/crates/combat/src/fight.rs
++++ b/crates/combat/src/fight.rs
+@@ -425,7 +425,6 @@
+     /// in `tables` (e.g. `DataSet::drops.records`). Both are checked before
+     /// anything changes.
+     pub fn finish(self, streams: &mut Streams, tables: &BTreeMap<DropTableId, DropTable>) -> FightResult {
+-        self.check_drop_tables(tables);
+         self.return_stream(streams);
+         let drops = self.roll_drops(streams.get(StreamId::LOOT), tables);
+         FightResult { drops, ..self.into_result() }

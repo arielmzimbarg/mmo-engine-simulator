@@ -1,0 +1,15 @@
+# Handing the stream back restores where the fight STARTED: the next fight
+# replays this one's draws.
+# Rule: the game's COMBAT stream continues from where the fight stopped.
+
+--- a/crates/combat/src/fight.rs
++++ b/crates/combat/src/fight.rs
+@@ -413,7 +413,7 @@
+             "the COMBAT stream moved while this fight held it (another fight or draw, or returned twice): \
+              handing it back would repeat draws"
+         );
+-        *stream = self.rng.clone();
++        *stream = self.stream_start.clone();
+     }
+ 
+     /// The end of a fight begun with [`Fight::begin`]: hands the COMBAT

@@ -1,0 +1,14 @@
+# Skills are accepted one round before their cooldown is over.
+# Rule: used in round r, usable again from round r + cooldown.
+
+--- a/crates/combat/src/fight.rs
++++ b/crates/combat/src/fight.rs
+@@ -506,7 +506,7 @@
+                 if actor.has(Ailment::Silence) {
+                     return Err(Rejection::Silenced);
+                 }
+-                if ready_round > self.round + 1 {
++                if ready_round > self.round + 2 {
+                     return Err(Rejection::SkillNotReady { ready_round });
+                 }
+                 match skill.reach() {

@@ -1,0 +1,14 @@
+# Normal targets the opponent with the fewest hp, ignoring defense.
+# Rule: Normal targets the fewest hits to defeat (then damage, hp, roster).
+
+--- a/crates/combat/src/tactics.rs
++++ b/crates/combat/src/tactics.rs
+@@ -270,7 +270,7 @@
+             let wakes = |t: &Fighter| t.has(Ailment::Sleep) && damage(t) < t.hp;
+             self.foes(side).min_by_key(|t| (wakes(t), hits(t), healer(t), Reverse(damage(t)), t.hp))
+         } else {
+-            self.foes(side).min_by_key(|t| (hits(t), Reverse(damage(t)), t.hp))
++            self.foes(side).min_by_key(|t| (t.hp, hits(t), Reverse(damage(t))))
+         }
+         .expect("an opponent is active");
+         let at = Some(target.id);

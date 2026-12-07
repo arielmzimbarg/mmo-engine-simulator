@@ -1,0 +1,15 @@
+# The speed-tie shuffle picks from the start of the tied group instead of
+# from the fighters not yet placed (a fighter can be placed twice / moved back).
+# Rule: rng.below(m) over the m fighters not yet placed.
+
+--- a/crates/combat/src/fight.rs
++++ b/crates/combat/src/fight.rs
+@@ -209,7 +209,7 @@
+         let speed = speeds[order[start]];
+         let end = start + order[start..].iter().take_while(|&&i| speeds[i] == speed).count();
+         for pos in start..end - 1 {
+-            let pick = pos + rng.below((end - pos) as u64) as usize;
++            let pick = start + rng.below((end - pos) as u64) as usize;
+             let chosen = order.remove(pick);
+             order.insert(pos, chosen);
+         }

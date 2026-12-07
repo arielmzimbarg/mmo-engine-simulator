@@ -1,0 +1,52 @@
+--- a/crates/core/src/rng.rs
++++ b/crates/core/src/rng.rs
+@@ -16,6 +16,7 @@
+ pub const GAMMA: u64 = 0x9e37_79b9_7f4a_7c15;
+ const SEED_SALT: u64 = 0x5eed_5eed_5eed_5eed;
+ const STREAM_SALT: u64 = 0x57e4_a457_e4a5_7e4a;
++const SPLIT_SALT: u64 = 0x5b1e_75b1_e75b_1e75;
+ 
+ /// SplitMix64 finalizer.
+ pub const fn mix64(mut z: u64) -> u64 {
+@@ -91,6 +92,15 @@
+         mix64(self.state)
+     }
+ 
++    /// A new generator derived from this one with exactly one draw:
++    /// `Rng::from_state(mix64(self.next_u64() ^ SPLIT_SALT))`. For a sub-task
++    /// that needs its own sequence while others draw from this stream (e.g.
++    /// several fights at once on the COMBAT stream): the child's draws do not
++    /// depend on anything drawn from the parent afterwards.
++    pub fn split(&mut self) -> Rng {
++        Rng { state: mix64(self.next_u64() ^ SPLIT_SALT) }
++    }
++
+     /// Uniform in `0..n` without modulo bias (rejects the lowest `2^64 mod n` values).
+     /// Panics if `n == 0`.
+     pub fn below(&mut self, n: u64) -> u64 {
+--- a/crates/core/tests/suite/rng.rs
++++ b/crates/core/tests/suite/rng.rs
+@@ -188,3 +188,23 @@
+         assert_eq!(*s.get(id), Rng::for_stream(123, id));
+     }
+ }
++
++#[test]
++fn split_takes_one_draw_and_gives_an_independent_child() {
++    let mut parent = Rng::for_stream(5, game_core::StreamId::COMBAT);
++    let mut after_one = parent.clone();
++    after_one.next_u64();
++    let mut a = parent.split();
++    assert_eq!(parent, after_one, "exactly one draw from the parent");
++    let mut b = parent.split();
++    // Deterministic, and distinct from the parent and from each other.
++    let mut again = Rng::for_stream(5, game_core::StreamId::COMBAT);
++    assert_eq!(again.split(), Rng::from_state(a.state()));
++    let (xa, xb, xp) = (take(&mut a, 64), take(&mut b, 64), take(&mut parent.clone(), 64));
++    assert_ne!(xa, xb);
++    assert_ne!(xa, xp);
++    // The child does not depend on what the parent draws later.
++    let child_before = Rng::from_state(b.state());
++    parent.next_u64();
++    assert_eq!(Rng::from_state(b.state()), child_before);
++}

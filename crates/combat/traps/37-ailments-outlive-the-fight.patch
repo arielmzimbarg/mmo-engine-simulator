@@ -1,0 +1,15 @@
+# Ailments are never cleared when the fight ends, even with the default
+# AilmentsAfterFight::Clear (a revived player could wake up asleep).
+# Rule: by default ailments last only for the fight.
+
+--- a/crates/combat/src/ailments.rs
++++ b/crates/combat/src/ailments.rs
+@@ -162,7 +162,7 @@
+     /// The end of the fight: removes every ailment of every fighter, without
+     /// events, unless they are kept ([`AilmentsAfterFight`]).
+     pub(crate) fn ailments_at_the_end(&mut self) {
+-        if self.ailments_after_fight == AilmentsAfterFight::Keep {
++        if true {
+             return;
+         }
+         for f in self.players.iter_mut().chain(&mut self.enemies) {

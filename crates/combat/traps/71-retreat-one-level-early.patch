@@ -1,0 +1,14 @@
+# Fighters retreat from opponents FLEE_LEVEL_GAP - 1 levels above.
+# Rule 1: the gap is at least FLEE_LEVEL_GAP.
+
+--- a/crates/combat/src/tactics.rs
++++ b/crates/combat/src/tactics.rs
+@@ -143,7 +143,7 @@
+         let me = &self.team(side)[i];
+         // 1. Retreat.
+         let strongest = self.foes(side).map(|t| t.level).max().expect("an opponent is active");
+-        if strongest >= me.level.saturating_add(FLEE_LEVEL_GAP) {
++        if strongest >= me.level.saturating_add(FLEE_LEVEL_GAP - 1) {
+             return Action::Flee;
+         }
+         match me.tactics {

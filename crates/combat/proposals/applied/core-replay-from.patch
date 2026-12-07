@@ -1,0 +1,85 @@
+--- a/crates/core/src/replay.rs
++++ b/crates/core/src/replay.rs
+@@ -80,30 +80,52 @@
+ 
+ /// Run a fresh simulation over `inputs` (one action list per tick) and record it.
+ pub fn record<S: Sim>(seed: u64, inputs: &[Vec<S::Action>]) -> (S, Replay<S::Action>) {
+-    let mut sim = S::new(seed);
++    record_from(seed, S::new(seed), inputs, S::tick)
++}
++
++/// Re-run a replay from its seed, checking the checksum after every tick.
++/// Returns the final state.
++pub fn verify<S: Sim>(replay: &Replay<S::Action>) -> Result<S, ReplayError> {
++    verify_from(S::new(replay.seed), replay, S::tick)
++}
++
++/// [`record`] for a state that `Sim::new(seed)` cannot build (e.g. a fight,
++/// which needs its fighters): start from `initial`, advance with `tick`.
++/// `seed` is written in the header for reference. Same format, same checks.
++pub fn record_from<S: Canon, A: Clone>(
++    seed: u64,
++    initial: S,
++    inputs: &[Vec<A>],
++    mut tick: impl FnMut(&mut S, &[A]),
++) -> (S, Replay<A>) {
++    let mut sim = initial;
+     let start = Checksum::of(&sim);
+     let mut ticks = Vec::with_capacity(inputs.len());
+     for actions in inputs {
+-        sim.tick(actions);
++        tick(&mut sim, actions);
+         ticks.push(TickRecord { actions: actions.clone(), checksum: Checksum::of(&sim) });
+     }
+     (sim, Replay { seed, schema: schema_hash::<S>(), start, ticks })
+ }
+ 
+-/// Re-run a replay from its seed, checking the checksum after every tick.
+-/// Returns the final state.
+-pub fn verify<S: Sim>(replay: &Replay<S::Action>) -> Result<S, ReplayError> {
++/// [`verify`] from a given `initial` state (its checksum must be the
++/// replay's `start`), advancing with `tick`. Returns the final state.
++pub fn verify_from<S: Canon, A>(
++    initial: S,
++    replay: &Replay<A>,
++    mut tick: impl FnMut(&mut S, &[A]),
++) -> Result<S, ReplayError> {
+     let expected = schema_hash::<S>();
+     if replay.schema != expected {
+         return Err(ReplayError::SchemaMismatch { expected, found: replay.schema });
+     }
+-    let mut sim = S::new(replay.seed);
++    let mut sim = initial;
+     let actual = Checksum::of(&sim);
+     if actual != replay.start {
+         return Err(ReplayError::Divergence { tick: 0, expected: replay.start, actual });
+     }
+     for (i, rec) in replay.ticks.iter().enumerate() {
+-        sim.tick(&rec.actions);
++        tick(&mut sim, &rec.actions);
+         let actual = Checksum::of(&sim);
+         if actual != rec.checksum {
+             return Err(ReplayError::Divergence { tick: i as u64 + 1, expected: rec.checksum, actual });
+--- a/crates/core/tests/suite/determinism.rs
++++ b/crates/core/tests/suite/determinism.rs
+@@ -156,6 +156,20 @@
+     assert!(matches!(replay::verify::<ToySim>(&bad), Err(ReplayError::SchemaMismatch { .. })));
+ }
+ 
++#[test]
++fn replay_from_a_given_state_is_the_same_replay() {
++    // `record_from`/`verify_from` with the state `Sim::new` would build give
++    // the very same replay as `record`/`verify`: the same bytes, the same checks.
++    let inp = inputs(200, 6);
++    let (end, rep) = replay::record::<ToySim>(SEED, &inp);
++    let (end2, rep2) = replay::record_from(SEED, ToySim::new(SEED), &inp, ToySim::tick);
++    assert_eq!((&end2, rep2.to_text()), (&end, rep.to_text()));
++    assert_eq!(replay::verify_from(ToySim::new(SEED), &rep, ToySim::tick).unwrap(), end);
++    // Another starting state is caught at tick 0, as a wrong seed is.
++    let other = ToySim::new(SEED + 1);
++    assert!(matches!(replay::verify_from(other, &rep, ToySim::tick), Err(ReplayError::Divergence { tick: 0, .. })));
++}
++
+ /// Fixed inputs so the line layout of the replay text is known.
+ fn small_replay() -> Replay<ToyAction> {
+     let inp = vec![

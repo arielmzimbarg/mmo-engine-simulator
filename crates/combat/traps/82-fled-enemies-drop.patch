@@ -1,0 +1,19 @@
+# Every enemy out of the fight rolls its table, fled ones included (and in
+# roster order).
+# Rule: only defeated enemies drop, in the order they fell.
+
+--- a/crates/combat/src/loot.rs
++++ b/crates/combat/src/loot.rs
+@@ -114,8 +114,10 @@
+     pub fn roll_drops(&self, loot: &mut Rng, tables: &BTreeMap<DropTableId, DropTable>) -> Vec<EnemyDrops> {
+         assert!(self.is_over(), "roll the drops when the fight is over");
+         self.check_drop_tables(tables);
+-        self.defeated_enemies()
+-            .into_iter()
++        self.enemies
++            .iter()
++            .filter(|f| !f.is_active())
++            .map(|f| f.id)
+             .map(|enemy| {
+                 let table = self.fighter(enemy).expect("in the fight").drop_table.clone();
+                 let items = match &table {

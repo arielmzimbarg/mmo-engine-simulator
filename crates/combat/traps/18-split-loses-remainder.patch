@@ -1,0 +1,14 @@
+# The even split drops the remainder: shares no longer add up to the pool.
+# Rule: nothing is lost; larger shares first.
+
+--- a/crates/combat/src/xp.rs
++++ b/crates/combat/src/xp.rs
+@@ -33,7 +33,7 @@
+     }
+     let n = parts as u64;
+     let (base, extra) = (total / n, total % n);
+-    (0..n).map(|i| base + u64::from(i < extra)).collect()
++    (0..n).map(|_| base).collect()
+ }
+ 
+ /// Each survivor's share of `pool`, given each survivor's `damage_dealt`, in

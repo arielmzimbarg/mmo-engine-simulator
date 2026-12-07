@@ -1,0 +1,14 @@
+# A fighter braces only if one more such blow would do MORE than finish it.
+# Rule 4: brace when jolted >= hp.
+
+--- a/crates/combat/src/tactics.rs
++++ b/crates/combat/src/tactics.rs
+@@ -238,7 +238,7 @@
+         if !hard && panics(me) {
+             return Action::Flee;
+         }
+-        if me.jolted > 0 && me.jolted >= me.hp {
++        if me.jolted > 0 && me.jolted > me.hp {
+             return Action::Defend;
+         }
+ 

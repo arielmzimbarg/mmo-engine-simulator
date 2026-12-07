@@ -1,0 +1,13 @@
+# Hits ignore the target's affinity: weak and resistant take normal damage.
+# Rule: weak * WEAK_DAMAGE_PERCENT / 100, resistant * RESISTANT_DAMAGE_PERCENT / 100.
+
+--- a/crates/combat/src/fight.rs
++++ b/crates/combat/src/fight.rs
+@@ -816,7 +816,6 @@
+             Blow::Attack => attack_damage(attack, defense, crit),
+             Blow::Skill(skill) => skill_damage(skill, attack, defense, crit),
+         };
+-        amount = affinity_damage(amount, affinity);
+         if target.guarding {
+             amount = guarded_damage(amount);
+         }

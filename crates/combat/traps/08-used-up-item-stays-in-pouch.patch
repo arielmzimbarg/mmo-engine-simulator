@@ -1,0 +1,16 @@
+# A used-up item stays in the pouch with qty 0 (state no longer canonical:
+# two equal pouches could encode differently).
+# Rule: Fighter.items never holds a qty of 0.
+
+--- a/crates/combat/src/fight.rs
++++ b/crates/combat/src/fight.rs
+@@ -680,9 +680,6 @@
+                     let stock = actor.items.get_mut(item).expect("checked: item carried");
+                     stock.qty -= 1;
+                     let effect = stock.effect.clone();
+-                    if stock.qty == 0 {
+-                        actor.items.remove(item);
+-                    }
+                     effect
+                 };
+                 if let Some(inf) = &effect.inflicts {

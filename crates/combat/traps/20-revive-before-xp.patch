@@ -1,0 +1,25 @@
+# Defeated players are revived BEFORE the XP is shared, so revived players
+# earn XP as survivors.
+# Rule: experience first, then revival (dead at the end => no XP).
+
+--- a/crates/combat/src/fight.rs
++++ b/crates/combat/src/fight.rs
+@@ -579,15 +579,15 @@
+ 
+     /// The end of the fight: experience, revival, ailments (see the module docs).
+     fn settle(&mut self) {
+-        if self.outcome != Outcome::Draw {
+-            self.share_xp();
+-        }
+         if self.defeated_players == DefeatedPlayers::Revive {
+             for p in self.players.iter_mut().filter(|p| p.is_defeated()) {
+                 p.hp = REVIVE_HP;
+                 self.events.push(CombatEvent::Revived { entity: p.id, hp: REVIVE_HP });
+             }
+         }
++        if self.outcome != Outcome::Draw {
++            self.share_xp();
++        }
+         self.ailments_at_the_end();
+     }
+ 

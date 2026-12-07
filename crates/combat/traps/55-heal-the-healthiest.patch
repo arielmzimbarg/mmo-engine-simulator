@@ -1,0 +1,14 @@
+# Among low allies, the AI heals the one with the HIGHEST hp share.
+# Rule: the lowest hp / max_hp first.
+
+--- a/crates/combat/src/tactics.rs
++++ b/crates/combat/src/tactics.rs
+@@ -218,7 +218,7 @@
+             .filter(|a| a.hp < a.stats.max_hp)
+             .filter(|a| u64::from(a.hp) * 100 <= u64::from(a.stats.max_hp) * u64::from(HEAL_BELOW_PERCENT))
+             .min_by(|a, b| {
+-                (u64::from(a.hp) * u64::from(b.stats.max_hp)).cmp(&(u64::from(b.hp) * u64::from(a.stats.max_hp)))
++                (u64::from(b.hp) * u64::from(a.stats.max_hp)).cmp(&(u64::from(a.hp) * u64::from(b.stats.max_hp)))
+             });
+         if let Some(ally) = low {
+             if self.ready(me, Skill::Mend) {

@@ -1,0 +1,19 @@
+# The quantity draw is skipped when min_qty == max_qty (same items, but the
+# LOOT stream falls out of step with game_items::roll_drops).
+# Rule: the quantity is drawn even when min == max.
+
+--- a/crates/combat/src/loot.rs
++++ b/crates/combat/src/loot.rs
+@@ -76,7 +76,11 @@
+         let Some(entry) = table.entries.get(i) else {
+             continue; // the last index is "nothing"
+         };
+-        let qty = rng.range_inclusive(i64::from(entry.min_qty), i64::from(entry.max_qty));
++        let qty = if entry.min_qty == entry.max_qty {
++            i64::from(entry.min_qty)
++        } else {
++            rng.range_inclusive(i64::from(entry.min_qty), i64::from(entry.max_qty))
++        };
+         out.push((entry.item.clone(), u32::try_from(qty).expect("qty within min_qty..=max_qty")));
+     }
+     out

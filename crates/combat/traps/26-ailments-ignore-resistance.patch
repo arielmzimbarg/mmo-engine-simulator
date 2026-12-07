@@ -1,0 +1,14 @@
+# Inflictions ignore the target's resistance (immune fighters get ailments).
+# Rule: p = chance * (1 - resistance).
+
+--- a/crates/combat/src/ailments.rs
++++ b/crates/combat/src/ailments.rs
+@@ -72,7 +72,7 @@
+     /// `source` tries to give `team(side)[t]` the ailment of `inf` (one draw).
+     pub(crate) fn inflict(&mut self, source: EntityId, side: Side, t: usize, inf: &Infliction) {
+         let target = &self.team(side)[t];
+-        let p = infliction_chance(inf.chance, target.resistance(inf.ailment));
++        let p = infliction_chance(inf.chance, Fixed::ZERO);
+         let landed = self.rng.chance(p);
+         let target = &mut self.team_mut(side)[t];
+         let id = target.id;

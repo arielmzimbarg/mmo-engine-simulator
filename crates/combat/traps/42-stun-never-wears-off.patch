@@ -1,0 +1,14 @@
+# A lost turn uses up sleep but not stun: a stun lasts forever.
+# Rule: each of stun and sleep loses one turn per lost turn.
+
+--- a/crates/combat/src/ailments.rs
++++ b/crates/combat/src/ailments.rs
+@@ -112,7 +112,7 @@
+         let fighter = &self.team(side)[i];
+         if fighter.has(Ailment::Stun) || fighter.has(Ailment::Sleep) {
+             self.events.push(CombatEvent::TurnLost { entity: id });
+-            for ailment in [Ailment::Stun, Ailment::Sleep] {
++            for ailment in [Ailment::Sleep] {
+                 if self.team(side)[i].has(ailment) {
+                     self.use_turn_of(side, i, ailment);
+                 }

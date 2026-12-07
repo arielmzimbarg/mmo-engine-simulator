@@ -1,0 +1,15 @@
+# damage_dealt counts the full hit, overkill included, so one-shotting a
+# nearly dead enemy inflates the damage ranking.
+# Rule: damage_dealt counts the hit points actually removed.
+
+--- a/crates/combat/src/fight.rs
++++ b/crates/combat/src/fight.rs
+@@ -827,7 +827,7 @@
+             target.jolted = target.jolted.max(amount);
+         }
+         let attacker = &mut self.team_mut(side)[i];
+-        attacker.damage_dealt = attacker.damage_dealt.saturating_add(u64::from(removed));
++        attacker.damage_dealt = attacker.damage_dealt.saturating_add(u64::from(amount));
+         if let Some(affinity) = affinity {
+             self.events.push(CombatEvent::AffinityHit { attacker: by, target: entity, element, affinity });
+         }

@@ -1,0 +1,14 @@
+# Items and Mend heal past max hp (no cap).
+# Rule: the target regains hit points, capped at its max_hp.
+
+--- a/crates/combat/src/fight.rs
++++ b/crates/combat/src/fight.rs
+@@ -780,7 +780,7 @@
+     /// hp. Returns the hit points restored.
+     fn heal(&mut self, side: Side, t: usize, amount: u32) -> u32 {
+         let target = &mut self.team_mut(side)[t];
+-        let healed = amount.min(target.stats.max_hp.saturating_sub(target.hp));
++        let healed = amount;
+         target.hp += healed;
+         healed
+     }

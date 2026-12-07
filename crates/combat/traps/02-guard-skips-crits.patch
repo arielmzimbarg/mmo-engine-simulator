@@ -1,0 +1,14 @@
+# A critical hit ignores the guard: only non-crit hits are divided.
+# Rule: the guard divides the damage after the crit.
+
+--- a/crates/combat/src/fight.rs
++++ b/crates/combat/src/fight.rs
+@@ -817,7 +817,7 @@
+             Blow::Skill(skill) => skill_damage(skill, attack, defense, crit),
+         };
+         amount = affinity_damage(amount, affinity);
+-        if target.guarding {
++        if target.guarding && !crit {
+             amount = guarded_damage(amount);
+         }
+         let removed = amount.min(target.hp);

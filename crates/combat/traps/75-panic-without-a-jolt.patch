@@ -1,0 +1,14 @@
+# Low fighters panic even when nothing jolted them.
+# Rule 3: panic needs a jolt (a crit or a weakness hit).
+
+--- a/crates/combat/src/tactics.rs
++++ b/crates/combat/src/tactics.rs
+@@ -352,7 +352,7 @@
+ 
+ /// Rule 3: jolted, and at or below [`PANIC_BELOW_PERCENT`] % of its max hp.
+ fn panics(me: &Fighter) -> bool {
+-    me.jolted > 0 && u64::from(me.hp) * 100 <= u64::from(me.stats.max_hp) * u64::from(PANIC_BELOW_PERCENT)
++    u64::from(me.hp) * 100 <= u64::from(me.stats.max_hp) * u64::from(PANIC_BELOW_PERCENT)
+ }
+ 
+ /// Whether `ailment` can land on `t`: it does not have it, and is not immune.

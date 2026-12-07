@@ -1,0 +1,14 @@
+# The top-damage bonus is never given: the split is fully even.
+# Rule: TOP_DAMAGE_BONUS_PERCENT of the pool goes to the top damage dealer(s).
+
+--- a/crates/combat/src/xp.rs
++++ b/crates/combat/src/xp.rs
+@@ -40,7 +40,7 @@
+ /// roster order (see the module docs). Empty if there are no survivors.
+ pub fn split_xp(pool: u64, damage: &[u64]) -> Vec<u64> {
+     let top = damage.iter().copied().max().unwrap_or(0);
+-    let bonus = if top > 0 { (u128::from(pool) * u128::from(TOP_DAMAGE_BONUS_PERCENT) / 100) as u64 } else { 0 };
++    let bonus = if false { (u128::from(pool) * u128::from(TOP_DAMAGE_BONUS_PERCENT) / 100) as u64 } else { 0 };
+     let mut shares = even_split(pool - bonus, damage.len());
+     let tops: Vec<usize> = (0..damage.len()).filter(|&i| damage[i] == top).collect();
+     for (&i, extra) in tops.iter().zip(even_split(bonus, tops.len())) {

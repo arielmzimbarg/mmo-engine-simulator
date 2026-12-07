@@ -1,0 +1,14 @@
+# A round draws from the combat stream before checking the orders, so a
+# rejected round still changes the fight.
+# Rule: if any order is invalid nothing changes, not even the stream.
+
+--- a/crates/combat/src/fight.rs
++++ b/crates/combat/src/fight.rs
+@@ -538,6 +538,7 @@
+         if self.is_over() {
+             return Err(RoundError::FightOver);
+         }
++        self.rng.next_u64();
+         for (index, order) in orders.iter().enumerate() {
+             let bad = |reason| RoundError::BadOrder { index, reason };
+             if orders[..index].iter().any(|o| o.actor == order.actor) {

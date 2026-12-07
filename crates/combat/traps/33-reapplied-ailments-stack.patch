@@ -1,0 +1,14 @@
+# Re-applying an ailment adds the turns instead of refreshing them.
+# Rule: turns become the larger of old and new.
+
+--- a/crates/combat/src/ailments.rs
++++ b/crates/combat/src/ailments.rs
+@@ -81,7 +81,7 @@
+             return;
+         }
+         let now = match target.ailments.get(&inf.ailment) {
+-            Some(old) => Affliction { turns: old.turns.max(inf.turns), power: old.power.max(inf.power), source },
++            Some(old) => Affliction { turns: old.turns + inf.turns, power: old.power.max(inf.power), source },
+             None => Affliction { turns: inf.turns, power: inf.power, source },
+         };
+         let turns = now.turns;

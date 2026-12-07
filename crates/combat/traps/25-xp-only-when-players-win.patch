@@ -1,0 +1,16 @@
+# XP only when the players WIN: if the enemies' side fled after losing some
+# fighters, the kills give nothing.
+# Rule: when the enemies flee, the survivors still get XP for the kills so far.
+
+--- a/crates/combat/src/fight.rs
++++ b/crates/combat/src/fight.rs
+@@ -593,7 +593,8 @@
+ 
+     /// The XP of the defeated enemies, shared among the surviving players.
+     fn share_xp(&mut self) {
+-        let pool: u64 = self.enemies.iter().filter(|e| e.is_defeated()).map(|e| u64::from(e.xp)).sum();
++        let pool: u64 = self.enemies.iter().filter(|e| e.is_defeated()).map(|e| u64::from(e.xp)).sum::<u64>()
++            * u64::from(self.winner() == Some(Side::Players));
+         let survivors: Vec<usize> = (0..self.players.len()).filter(|&i| self.players[i].is_active()).collect();
+         let damage: Vec<u64> = survivors.iter().map(|&i| self.players[i].damage_dealt).collect();
+         for (&i, xp) in survivors.iter().zip(split_xp(pool, &damage)) {

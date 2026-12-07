@@ -1,0 +1,13 @@
+# The AI uses ailment skills and items on targets immune to the ailment.
+# Rule: an ailment 'can land' only if resistance < 1 (and not already there).
+
+--- a/crates/combat/src/tactics.rs
++++ b/crates/combat/src/tactics.rs
+@@ -357,6 +357,6 @@
+ 
+ /// Whether `ailment` can land on `t`: it does not have it, and is not immune.
+ fn can_land(t: &Fighter, ailment: Ailment) -> bool {
+-    !t.has(ailment) && t.resistance(ailment) < Fixed::ONE
++    !t.has(ailment)
+ }
+ 

@@ -1,0 +1,15 @@
+# Orders to use a skill are accepted from a silenced fighter.
+# Rule: check() refuses them (Rejection::Silenced).
+
+--- a/crates/combat/src/fight.rs
++++ b/crates/combat/src/fight.rs
+@@ -503,9 +503,6 @@
+             }
+             Action::UseSkill { skill, target } => {
+                 let ready_round = *actor.skills.get(skill).ok_or(Rejection::UnknownSkill)?;
+-                if actor.has(Ailment::Silence) {
+-                    return Err(Rejection::Silenced);
+-                }
+                 if ready_round > self.round + 1 {
+                     return Err(Rejection::SkillNotReady { ready_round });
+                 }

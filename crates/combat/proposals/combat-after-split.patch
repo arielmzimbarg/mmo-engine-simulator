@@ -1,0 +1,44 @@
+--- a/crates/combat/src/fight.rs
++++ b/crates/combat/src/fight.rs
+@@ -392,6 +392,15 @@
+         Fight::new(players, enemies, rng)
+     }
+ 
++    /// A new fight on its own sub-stream of the game's COMBAT stream
++    /// (`Rng::split`: one draw from COMBAT). Any number of such fights can run
++    /// at once, and nothing is handed back: the COMBAT stream has already
++    /// moved on. (`return_stream` refuses such a fight.) Panics as [`Fight::new`].
++    pub fn begin_split(players: Vec<Fighter>, enemies: Vec<Fighter>, streams: &mut Streams) -> Fight {
++        let rng = streams.get(StreamId::COMBAT).split();
++        Fight::new(players, enemies, rng)
++    }
++
+     /// Hand the stream back: the game's COMBAT stream continues from where
+     /// this fight stopped.
+     ///
+--- a/crates/combat/tests/suite/streams.rs
++++ b/crates/combat/tests/suite/streams.rs
+@@ -146,3 +146,23 @@
+     f.return_stream(&mut streams);
+     assert_eq!(streams.get(StreamId::COMBAT), &r.rng);
+ }
++
++#[test]
++fn split_fights_can_run_at_once() {
++    // Two fights on sub-streams of one game's COMBAT stream, played
++    // interleaved: different draws, and the same result in any order.
++    let mut streams = Streams::new(5);
++    let (p, e) = pair();
++    let mut a = Fight::begin_split(p.clone(), e.clone(), &mut streams);
++    let mut b = Fight::begin_split(p, e, &mut streams);
++    assert_ne!(a.rng, b.rng);
++    let (a0, b0) = (a.clone(), b.clone());
++    while !(a.is_over() && b.is_over()) {
++        let _ = a.play_round(&[]);
++        let _ = b.play_round(&[]);
++    }
++    let (mut a1, mut b1) = (a0, b0);
++    b1.run();
++    a1.run();
++    assert_eq!((a, b), (a1, b1));
++}

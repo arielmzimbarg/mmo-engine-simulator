@@ -1,0 +1,14 @@
+# A hit does not wake a sleeping fighter.
+# Rule: a hit on a sleeper that survives ends the sleep.
+
+--- a/crates/combat/src/fight.rs
++++ b/crates/combat/src/fight.rs
+@@ -834,8 +834,6 @@
+         self.events.push(CombatEvent::Damage { attacker: by, target: entity, amount, crit });
+         if defeated {
+             self.events.push(CombatEvent::Defeated { entity, by });
+-        } else {
+-            self.end_ailment(side.other(), t, Ailment::Sleep);
+         }
+     }
+ }

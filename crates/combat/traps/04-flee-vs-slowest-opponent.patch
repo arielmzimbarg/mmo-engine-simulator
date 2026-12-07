@@ -1,0 +1,15 @@
+# Flee odds use the SLOWEST active opponent instead of the fastest,
+# making escape easier than the rules say.
+# Rule: escape iff below(s + o) < s, o = highest opponent speed.
+
+--- a/crates/combat/src/fight.rs
++++ b/crates/combat/src/fight.rs
+@@ -705,7 +705,7 @@
+                     .iter()
+                     .filter(|f| f.is_active())
+                     .map(|f| u64::from(f.stats.speed.max(1)))
+-                    .max()
++                    .min()
+                     .expect("the fight is not over, so an opponent is active");
+                 let escaped = self.rng.below(s + o) < s;
+                 self.team_mut(side)[i].fled = escaped;

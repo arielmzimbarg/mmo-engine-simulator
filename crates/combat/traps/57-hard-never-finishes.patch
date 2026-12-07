@@ -1,0 +1,14 @@
+# Hard never switches to a plain attack for a kill (wastes cooldowns).
+# Rule: Hard attacks if a plain hit defeats the target.
+
+--- a/crates/combat/src/tactics.rs
++++ b/crates/combat/src/tactics.rs
+@@ -276,7 +276,7 @@
+         let at = Some(target.id);
+ 
+         // 9. Finish (Hard).
+-        if hard && damage(target) >= target.hp {
++        if false && damage(target) >= target.hp {
+             return Action::Attack { target: at };
+         }
+ 

@@ -1,0 +1,53 @@
+--- a/crates/combat/src/replay.rs
++++ b/crates/combat/src/replay.rs
+@@ -13,42 +13,22 @@
+ //! replays identically (as the world ignores invalid actions).
+ 
+ use crate::state::{Fight, Order};
+-use game_core::canon::schema_hash;
+-use game_core::hash::Checksum;
+-use game_core::replay::{Replay, ReplayError, TickRecord};
++use game_core::replay::{self, Replay, ReplayError};
+ 
+ /// Play `rounds` (the orders of each round) from `initial` and record them.
+ /// `seed` is the game's global seed, written in the replay header for
+ /// reference; the fight itself is determined by `initial`.
+ pub fn record(seed: u64, initial: Fight, rounds: &[Vec<Order>]) -> (Fight, Replay<Order>) {
+-    let start = Checksum::of(&initial);
+-    let mut fight = initial;
+-    let mut ticks = Vec::with_capacity(rounds.len());
+-    for orders in rounds {
+-        let _refused = fight.play_round(orders);
+-        ticks.push(TickRecord { actions: orders.clone(), checksum: Checksum::of(&fight) });
+-    }
+-    (fight, Replay { seed, schema: schema_hash::<Fight>(), start, ticks })
++    replay::record_from(seed, initial, rounds, tick)
+ }
+ 
+ /// Re-play `replay` from `initial`, checking the schema, the starting state,
+ /// and the checksum after every round. Returns the final fight.
+ pub fn verify(initial: Fight, replay: &Replay<Order>) -> Result<Fight, ReplayError> {
+-    let expected = schema_hash::<Fight>();
+-    if replay.schema != expected {
+-        return Err(ReplayError::SchemaMismatch { expected, found: replay.schema });
+-    }
+-    let actual = Checksum::of(&initial);
+-    if actual != replay.start {
+-        return Err(ReplayError::Divergence { tick: 0, expected: replay.start, actual });
+-    }
+-    let mut fight = initial;
+-    for (i, rec) in replay.ticks.iter().enumerate() {
+-        let _refused = fight.play_round(&rec.actions);
+-        let actual = Checksum::of(&fight);
+-        if actual != rec.checksum {
+-            return Err(ReplayError::Divergence { tick: i as u64 + 1, expected: rec.checksum, actual });
+-        }
+-    }
+-    Ok(fight)
++    replay::verify_from(initial, replay, tick)
++}
++
++/// One round; a refused round changes nothing.
++fn tick(fight: &mut Fight, orders: &[Order]) {
++    let _refused = fight.play_round(orders);
+ }

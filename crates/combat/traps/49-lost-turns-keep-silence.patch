@@ -1,0 +1,15 @@
+# A lost turn (stunned, asleep) does not wear a silence down.
+# Rule: the end of every turn, acted or lost, wears silence down.
+
+--- a/crates/combat/src/fight.rs
++++ b/crates/combat/src/fight.rs
+@@ -656,8 +656,8 @@
+         if self.start_turn(side, i) {
+             let action = order.unwrap_or_else(|| self.decide_for(side, i, self.round));
+             self.act(side, i, &action);
++            self.end_turn(side, i);
+         }
+-        self.end_turn(side, i);
+         self.team_mut(side)[i].jolted = 0;
+     }
+ 

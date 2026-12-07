@@ -1,0 +1,13 @@
+# A poison tick wakes a sleeping fighter.
+# Rule: only hits wake; poison does not.
+
+--- a/crates/combat/src/ailments.rs
++++ b/crates/combat/src/ailments.rs
+@@ -108,6 +108,7 @@
+                 return false;
+             }
+             self.use_turn_of(side, i, Ailment::Poison);
++            self.end_ailment(side, i, Ailment::Sleep);
+         }
+         let fighter = &self.team(side)[i];
+         if fighter.has(Ailment::Stun) || fighter.has(Ailment::Sleep) {

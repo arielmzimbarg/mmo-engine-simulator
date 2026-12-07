@@ -1,0 +1,14 @@
+# Wild fighters panic (breaking the first-version behaviour of Wild fights).
+# Rule 3: only Easy and Normal panic.
+
+--- a/crates/combat/src/tactics.rs
++++ b/crates/combat/src/tactics.rs
+@@ -148,7 +148,7 @@
+         }
+         match me.tactics {
+             // 3. Panic, 8. and 13.
+-            Tactics::Easy if panics(me) => Action::Flee,
++            Tactics::Wild | Tactics::Easy if panics(me) => Action::Flee,
+             Tactics::Wild => Action::Attack { target: None },
+             Tactics::Easy => {
+                 let weakest = self.foes(side).min_by_key(|t| t.hp).expect("an opponent is active");

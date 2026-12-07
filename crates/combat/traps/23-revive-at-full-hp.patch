@@ -1,0 +1,14 @@
+# Revived players come back at full hp instead of REVIVE_HP.
+# Rule: revived with REVIVE_HP hit points.
+
+--- a/crates/combat/src/fight.rs
++++ b/crates/combat/src/fight.rs
+@@ -584,7 +584,7 @@
+         }
+         if self.defeated_players == DefeatedPlayers::Revive {
+             for p in self.players.iter_mut().filter(|p| p.is_defeated()) {
+-                p.hp = REVIVE_HP;
++                p.hp = p.stats.max_hp;
+                 self.events.push(CombatEvent::Revived { entity: p.id, hp: REVIVE_HP });
+             }
+         }

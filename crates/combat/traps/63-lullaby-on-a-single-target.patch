@@ -1,0 +1,14 @@
+# The AI uses Lullaby even when it can put only one opponent to sleep.
+# Rule: area skills need AREA_MIN_TARGETS opponents.
+
+--- a/crates/combat/src/tactics.rs
++++ b/crates/combat/src/tactics.rs
+@@ -249,7 +249,7 @@
+ 
+         // 6. Lullaby, 7. Sweep.
+         let sleepy = self.foes(side).filter(|t| can_land(t, Ailment::Sleep)).count();
+-        if self.ready(me, Skill::Lullaby) && sleepy >= AREA_MIN_TARGETS {
++        if self.ready(me, Skill::Lullaby) && sleepy >= 1 {
+             return skill(Skill::Lullaby, None);
+         }
+         if self.ready(me, Skill::Sweep)

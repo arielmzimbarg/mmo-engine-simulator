@@ -1,0 +1,15 @@
+# A fight that ends at the round cap (Draw) still shares the XP of the
+# enemies defeated so far.
+# Rule: a draw gives no XP.
+
+--- a/crates/combat/src/fight.rs
++++ b/crates/combat/src/fight.rs
+@@ -579,7 +579,7 @@
+ 
+     /// The end of the fight: experience, revival, ailments (see the module docs).
+     fn settle(&mut self) {
+-        if self.outcome != Outcome::Draw {
++        if true {
+             self.share_xp();
+         }
+         if self.defeated_players == DefeatedPlayers::Revive {

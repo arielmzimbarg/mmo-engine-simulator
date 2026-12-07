@@ -1,0 +1,14 @@
+# Defeated players roll their drop table (if they carry one) like enemies.
+# Rule: only enemies drop.
+
+--- a/crates/combat/src/loot.rs
++++ b/crates/combat/src/loot.rs
+@@ -88,7 +88,7 @@
+         self.events
+             .iter()
+             .filter_map(|e| match e {
+-                CombatEvent::Defeated { entity, .. } if self.enemies.iter().any(|f| f.id == *entity) => Some(*entity),
++                CombatEvent::Defeated { entity, .. } => Some(*entity),
+                 _ => None,
+             })
+             .collect()

@@ -1,0 +1,15 @@
+# A random target pick draws from the stream even when there is only one
+# candidate. Breaks the promise that a 1-vs-1 fight without orders plays
+# exactly like the first version (same draws).
+# Rule: 'the only one, else rng.below(n)'.
+
+--- a/crates/combat/src/fight.rs
++++ b/crates/combat/src/fight.rs
+@@ -799,7 +799,6 @@
+         let active: Vec<usize> = (0..opponents.len()).filter(|&t| opponents[t].is_active()).collect();
+         match active.len() {
+             0 => unreachable!("the fight is not over, so an opponent is active"),
+-            1 => active[0],
+             n => active[self.rng.below(n as u64) as usize],
+         }
+     }

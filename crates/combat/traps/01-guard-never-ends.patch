@@ -1,0 +1,14 @@
+# Defend never ends: the guard is not cleared when the defender's next turn
+# starts, so one Defend protects for the rest of the fight.
+# Rule: fight.rs docs, step 3 'first its guard (from Defend) ends'.
+
+--- a/crates/combat/src/fight.rs
++++ b/crates/combat/src/fight.rs
+@@ -652,7 +652,6 @@
+     /// its order (checked at the start of the round) or what its tactics
+     /// decide, then the end of the turn.
+     fn take_turn(&mut self, side: Side, i: usize, order: Option<Action>) {
+-        self.team_mut(side)[i].guarding = false;
+         if self.start_turn(side, i) {
+             let action = order.unwrap_or_else(|| self.decide_for(side, i, self.round));
+             self.act(side, i, &action);
