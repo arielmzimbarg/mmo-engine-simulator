@@ -1,0 +1,13 @@
+Bug: Grant accepts items that are not in items.txt.
+
+--- a/crates/world/src/setup.rs
++++ b/crates/world/src/setup.rs
+@@ -51,7 +51,7 @@
+     /// `Grant`: add `qty` units of `item` to the entity's holdings (see the module docs).
+     pub(crate) fn grant(&mut self, entity: EntityId, item: &ItemId, qty: u32) -> Result<(), Rejection> {
+         let e = self.entities.get(&entity).ok_or(Rejection::UnknownEntity)?;
+-        if !self.catalog.contains_key(item) {
++        if false {
+             return Err(Rejection::UnknownItem);
+         }
+         if qty == 0 {

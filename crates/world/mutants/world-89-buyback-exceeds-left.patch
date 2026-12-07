@@ -1,0 +1,13 @@
+Bug: A player can buy back one more unit than is left.
+
+--- a/crates/world/src/trader.rs
++++ b/crates/world/src/trader.rs
+@@ -254,7 +254,7 @@
+         if qty == 0 {
+             return Err(Rejection::ZeroQty);
+         }
+-        if qty > b.qty {
++        if qty > b.qty + 1 {
+             return Err(Rejection::ExceedsListed);
+         }
+         // Fits: the trader paid unit_cents * (at least) qty when it bought them.

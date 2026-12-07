@@ -1,0 +1,13 @@
+Bug: Spawn accepts reserved ids (a player could get an enemy's or a trader's id).
+
+--- a/crates/world/src/travel.rs
++++ b/crates/world/src/travel.rs
+@@ -170,7 +170,7 @@
+     pub fn apply(&mut self, action: &WorldAction) -> Result<(), Rejection> {
+         match action {
+             WorldAction::Spawn { entity, region } => {
+-                if is_reserved(*entity) {
++                if false && is_reserved(*entity) {
+                     return Err(Rejection::ReservedEntity);
+                 }
+                 if self.entities.contains_key(entity) {

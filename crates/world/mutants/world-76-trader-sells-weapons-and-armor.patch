@@ -1,0 +1,13 @@
+Bug: Traders also stock weapons, armor and tools from their price list.
+
+--- a/crates/world/src/trader.rs
++++ b/crates/world/src/trader.rs
+@@ -121,7 +121,7 @@
+         .prices
+         .iter()
+         .filter(|p| {
+-            data.items.records.get(&p.item).is_some_and(|i| matches!(i.kind, ItemKind::Material | ItemKind::Consumable))
++            data.items.records.contains_key(&p.item)
+         })
+         .filter(|p| min.is_some_and(|min| p.base_cents >= min))
+         .map(|p| (p.item.clone(), p.base_cents))

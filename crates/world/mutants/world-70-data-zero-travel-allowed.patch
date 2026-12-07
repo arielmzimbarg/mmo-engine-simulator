@@ -1,0 +1,13 @@
+Bug: validate_data accepts travel_ticks 0.
+
+--- a/crates/world/src/rules.rs
++++ b/crates/world/src/rules.rs
+@@ -77,7 +77,7 @@
+             if !data.regions.records.contains_key(&l.to) {
+                 return bad(format!("region `{id}`: link to unknown region `{}`", l.to));
+             }
+-            if l.travel_ticks == 0 {
++            if false && l.travel_ticks == 0 {
+                 return bad(format!("region `{id}`: link to `{}` has travel_ticks 0", l.to));
+             }
+         }

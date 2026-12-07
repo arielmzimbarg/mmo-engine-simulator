@@ -1,0 +1,13 @@
+Bug: The setup parts leave the data set out (a replay verifies against other data).
+
+--- a/crates/world/src/sim.rs
++++ b/crates/world/src/sim.rs
+@@ -96,7 +96,7 @@
+ /// The setup's named fingerprints (`Sim::setup_parts`), in this order:
+ /// `data` ([`data_hash`]) and `rules` ([`rules_hash`]).
+ pub fn setup_parts(setup: &WorldSetup) -> Vec<(&'static str, u64)> {
+-    vec![("data", data_hash(&setup.data)), ("rules", rules_hash(&setup.rules))]
++    vec![("rules", rules_hash(&setup.rules))]
+ }
+ 
+ impl Sim for WorldState {

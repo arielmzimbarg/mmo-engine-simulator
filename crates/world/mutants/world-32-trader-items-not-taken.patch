@@ -1,0 +1,13 @@
+Bug: Selling to the NPC trader does not remove the items (infinite money).
+
+--- a/crates/world/src/trader.rs
++++ b/crates/world/src/trader.rs
+@@ -181,7 +181,7 @@
+         let trader = self.regions[region].trader;
+         let e = self.entity_mut(entity);
+         e.wallet = wallet;
+-        set_held(e, item, left);
++        let _ = left;
+         self.regions.get_mut(region).expect("checked above").treasury = treasury;
+         if self.buyback_ticks > 0 {
+             let id = self.next_buyback;

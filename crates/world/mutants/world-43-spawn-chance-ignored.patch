@@ -1,0 +1,13 @@
+Bug: Regions below their cap spawn every tick (the chance roll is ignored).
+
+--- a/crates/world/src/spawn.rs
++++ b/crates/world/src/spawn.rs
+@@ -113,7 +113,7 @@
+             let weights: Vec<u32> = node.spawns.iter().map(|s| s.weight).collect();
+             let max_bonus = danger_f.checked_mul(rules.level_bonus_per_danger).expect("validated: <= 100").raw() / SCALE;
+             let rng = self.streams.get(StreamId::WORLD);
+-            if !rng.chance(chance) {
++            if !rng.chance(Fixed::ONE) {
+                 continue;
+             }
+             let pick = rng.weighted(&weights).expect("spawn weights are >= 1");

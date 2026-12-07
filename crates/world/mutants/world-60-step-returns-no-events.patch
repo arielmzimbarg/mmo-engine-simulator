@@ -1,0 +1,13 @@
+Bug: step returns an empty slice instead of the tick's events.
+
+--- a/crates/world/src/travel.rs
++++ b/crates/world/src/travel.rs
+@@ -163,7 +163,7 @@
+             let _ignored = self.apply(a);
+         }
+         self.spawn_enemies();
+-        &self.tick_events
++        &self.tick_events[..0]
+     }
+ 
+     /// Apply one action at the current tick.

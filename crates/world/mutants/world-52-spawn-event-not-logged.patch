@@ -1,0 +1,13 @@
+Bug: Spawns produce no EnemySpawned event.
+
+--- a/crates/world/src/spawn.rs
++++ b/crates/world/src/spawn.rs
+@@ -131,7 +131,7 @@
+             let level = base.saturating_add(bonus);
+             let enemy = EnemyInstance { kind: kind.clone(), region: region.clone(), level, drop_rate, spawned: self.tick };
+             self.enemies.insert(id, enemy);
+-            self.emit(WorldEvent::EnemySpawned { enemy: id, kind, region, level });
++            let _ = (kind, region, level);
+         }
+     }
+ 

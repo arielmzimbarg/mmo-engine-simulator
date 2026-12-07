@@ -1,0 +1,13 @@
+Bug: The trader's offer is not capped at its own price (buy low, sell high: money from nothing).
+
+--- a/crates/world/src/trader.rs
++++ b/crates/world/src/trader.rs
+@@ -140,7 +140,7 @@
+         }
+         let share = value.mul_fixed(node.npc_buy_rate)?;
+         let offer = node.npc_floors.get(item).map_or(share, |floor| share.max(*floor));
+-        Some(node.npc_stock.get(item).map_or(offer, |price| offer.min(*price)))
++        Some(offer)
+     }
+ 
+     /// What `region`'s trader sells `item` for, if it sells it.

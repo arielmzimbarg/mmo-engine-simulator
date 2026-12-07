@@ -1,0 +1,13 @@
+Bug: A player can buy back from another region.
+
+--- a/crates/world/src/trader.rs
++++ b/crates/world/src/trader.rs
+@@ -248,7 +248,7 @@
+             return Err(Rejection::NotSeller);
+         }
+         let e = self.market_user(entity)?;
+-        if e.region != b.region {
++        if false && e.region != b.region {
+             return Err(Rejection::WrongRegion);
+         }
+         if qty == 0 {

@@ -1,0 +1,13 @@
+Bug: Per-region NPC rates are ignored; every trader uses the default rate.
+
+--- a/crates/world/src/travel.rs
++++ b/crates/world/src/travel.rs
+@@ -116,7 +116,7 @@
+                     tax_rate: r.tax_rate,
+                     treasury: Money::ZERO,
+                     trader: EntityId(NPC_ID_BASE + i),
+-                    npc_buy_rate: market.npc_rate_for(&r.id),
++                    npc_buy_rate: market.npc_buy_rate,
+                     npc_floors: floors,
+                     npc_stock: stock_for(data, r),
+                     danger: r.danger,

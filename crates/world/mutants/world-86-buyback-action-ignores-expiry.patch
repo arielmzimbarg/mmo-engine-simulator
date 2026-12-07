@@ -1,0 +1,13 @@
+Bug: BuyBack does not check the window itself (only the start-of-tick cleanup does).
+
+--- a/crates/world/src/trader.rs
++++ b/crates/world/src/trader.rs
+@@ -243,7 +243,7 @@
+     /// `BuyBack` (see the module docs).
+     pub(crate) fn buy_back(&mut self, entity: EntityId, buyback: u64, qty: u32) -> Result<(), Rejection> {
+         self.entities.get(&entity).ok_or(Rejection::UnknownEntity)?;
+-        let b = self.buybacks.get(&buyback).filter(|b| self.tick < b.expires).ok_or(Rejection::UnknownBuyback)?;
++        let b = self.buybacks.get(&buyback).ok_or(Rejection::UnknownBuyback)?;
+         if b.player != entity {
+             return Err(Rejection::NotSeller);
+         }

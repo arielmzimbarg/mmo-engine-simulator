@@ -1,0 +1,13 @@
+Bug: A player can buy from their own listing.
+
+--- a/crates/world/src/market.rs
++++ b/crates/world/src/market.rs
+@@ -228,7 +228,7 @@
+         if b.region != l.region {
+             return Err(Rejection::WrongRegion);
+         }
+-        if l.seller == buyer {
++        if false {
+             return Err(Rejection::OwnListing);
+         }
+         if qty == 0 {

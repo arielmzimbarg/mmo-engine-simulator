@@ -1,0 +1,13 @@
+Bug: validate_data accepts spawn weight 0.
+
+--- a/crates/world/src/rules.rs
++++ b/crates/world/src/rules.rs
+@@ -91,7 +91,7 @@
+             if !data.enemies.records.contains_key(&s.enemy) {
+                 return bad(format!("region `{id}`: spawn of unknown enemy `{}`", s.enemy));
+             }
+-            if s.weight == 0 {
++            if false && s.weight == 0 {
+                 return bad(format!("region `{id}`: spawn `{}` has weight 0", s.enemy));
+             }
+         }

@@ -1,0 +1,13 @@
+Bug: Any player can buy back another player's sale.
+
+--- a/crates/world/src/trader.rs
++++ b/crates/world/src/trader.rs
+@@ -244,7 +244,7 @@
+     pub(crate) fn buy_back(&mut self, entity: EntityId, buyback: u64, qty: u32) -> Result<(), Rejection> {
+         self.entities.get(&entity).ok_or(Rejection::UnknownEntity)?;
+         let b = self.buybacks.get(&buyback).filter(|b| self.tick < b.expires).ok_or(Rejection::UnknownBuyback)?;
+-        if b.player != entity {
++        if false && b.player != entity {
+             return Err(Rejection::NotSeller);
+         }
+         let e = self.market_user(entity)?;

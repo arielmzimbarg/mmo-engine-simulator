@@ -1,0 +1,13 @@
+Bug: validate_data accepts danger above 10.
+
+--- a/crates/world/src/rules.rs
++++ b/crates/world/src/rules.rs
+@@ -84,7 +84,7 @@
+         if !(Fixed::ZERO..=Fixed::ONE).contains(&r.tax_rate) {
+             return bad(format!("region `{id}`: tax_rate {} is outside 0..=1", r.tax_rate));
+         }
+-        if r.danger > 10 {
++        if r.danger > 11 {
+             return bad(format!("region `{id}`: danger {} is above 10", r.danger));
+         }
+         for s in &r.spawns {

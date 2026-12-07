@@ -1,0 +1,13 @@
+Bug: A seller can cancel from another region (teleports the items).
+
+--- a/crates/world/src/market.rs
++++ b/crates/world/src/market.rs
+@@ -206,7 +206,7 @@
+             return Err(Rejection::NotSeller);
+         }
+         let e = self.market_user(entity)?;
+-        if e.region != l.region {
++        if false {
+             return Err(Rejection::WrongRegion);
+         }
+         let back = held(e, &l.item).checked_add(l.qty).ok_or(Rejection::Overflow)?;

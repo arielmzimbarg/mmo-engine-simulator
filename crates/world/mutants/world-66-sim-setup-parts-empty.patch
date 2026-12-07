@@ -1,0 +1,15 @@
+Bug: WorldState's Sim::setup_parts returns no parts (nothing is checked).
+
+--- a/crates/world/src/sim.rs
++++ b/crates/world/src/sim.rs
+@@ -110,8 +110,8 @@
+     }
+ 
+     /// [`setup_parts`]: `data` and `rules`.
+-    fn setup_parts(setup: &WorldSetup) -> Vec<(&'static str, u64)> {
+-        setup_parts(setup)
++    fn setup_parts(_setup: &WorldSetup) -> Vec<(&'static str, u64)> {
++        Vec::new()
+     }
+ 
+     /// `step`; the returned events stay readable in `tick_events` until the

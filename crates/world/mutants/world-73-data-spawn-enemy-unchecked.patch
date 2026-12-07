@@ -1,0 +1,13 @@
+Bug: validate_data accepts spawns of unknown enemies.
+
+--- a/crates/world/src/rules.rs
++++ b/crates/world/src/rules.rs
+@@ -88,7 +88,7 @@
+             return bad(format!("region `{id}`: danger {} is above 10", r.danger));
+         }
+         for s in &r.spawns {
+-            if !data.enemies.records.contains_key(&s.enemy) {
++            if false && !data.enemies.records.contains_key(&s.enemy) {
+                 return bad(format!("region `{id}`: spawn of unknown enemy `{}`", s.enemy));
+             }
+             if s.weight == 0 {

@@ -1,0 +1,12 @@
+Bug: The enemy id counter never advances (each spawn overwrites the previous enemy).
+
+--- a/crates/world/src/spawn.rs
++++ b/crates/world/src/spawn.rs
+@@ -127,7 +127,6 @@
+                 .expect("<= 1001");
+             let id = EntityId(ENEMY_ID_BASE.checked_add(self.next_enemy).expect("enemy id overflow"));
+             assert!(is_enemy(id), "enemy id range exhausted");
+-            self.next_enemy += 1;
+             let level = base.saturating_add(bonus);
+             let enemy = EnemyInstance { kind: kind.clone(), region: region.clone(), level, drop_rate, spawned: self.tick };
+             self.enemies.insert(id, enemy);

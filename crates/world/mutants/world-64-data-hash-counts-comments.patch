@@ -1,0 +1,12 @@
+Bug: The data hash includes the regions file's comments (a comment edit breaks replays).
+
+--- a/crates/world/src/sim.rs
++++ b/crates/world/src/sim.rs
+@@ -76,7 +76,6 @@
+     d.enemies.comments.clear();
+     d.characters.comments.clear();
+     d.recipes.comments.clear();
+-    d.regions.comments.clear();
+     d.prices.comments.clear();
+     let mut h = Fnv64::new();
+     for (file, text) in d.to_texts() {

@@ -1,0 +1,13 @@
+Bug: A buyer can take one unit more than the listing has left.
+
+--- a/crates/world/src/market.rs
++++ b/crates/world/src/market.rs
+@@ -234,7 +234,7 @@
+         if qty == 0 {
+             return Err(Rejection::ZeroQty);
+         }
+-        if qty > l.qty {
++        if qty > l.qty + 1 {
+             return Err(Rejection::ExceedsListed);
+         }
+         // Fits: `List` checked `unit_cents * listed qty`, and qty <= listed qty.

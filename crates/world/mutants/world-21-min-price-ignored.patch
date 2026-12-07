@@ -1,0 +1,13 @@
+Bug: Listing accepts any price of at least 1 cent (seller can end with 0 after the fee).
+
+--- a/crates/world/src/market.rs
++++ b/crates/world/src/market.rs
+@@ -177,7 +177,7 @@
+         if qty == 0 {
+             return Err(Rejection::ZeroQty);
+         }
+-        if self.min_price(region).is_none_or(|min| unit_cents < min) {
++        if unit_cents < Money::from_cents(1) {
+             return Err(Rejection::BelowMinPrice);
+         }
+         // Bounding the total here means every later purchase's total fits too.

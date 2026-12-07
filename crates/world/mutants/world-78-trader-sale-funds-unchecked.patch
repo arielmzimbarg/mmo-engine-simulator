@@ -1,0 +1,13 @@
+Bug: Buying from a trader is allowed without enough money.
+
+--- a/crates/world/src/trader.rs
++++ b/crates/world/src/trader.rs
+@@ -219,7 +219,7 @@
+         }
+         let price = self.npc_price(region, item).ok_or(Rejection::NotForSale)?;
+         let total = price.checked_times(i64::from(qty)).ok_or(Rejection::InsufficientFunds)?;
+-        let wallet = e.wallet.checked_sub(total).filter(|w| *w >= Money::ZERO).ok_or(Rejection::InsufficientFunds)?;
++        let wallet = e.wallet.checked_sub(total).ok_or(Rejection::InsufficientFunds)?;
+         let have = held(e, item).checked_add(qty).ok_or(Rejection::Overflow)?;
+         let (_kept_by_trader, fee, treasury) = self.split_sale(region, total)?;
+ 

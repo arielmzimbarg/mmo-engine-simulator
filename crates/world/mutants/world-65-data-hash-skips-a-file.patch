@@ -1,0 +1,13 @@
+Bug: The data hash leaves characters.txt out (a change there goes unnoticed).
+
+--- a/crates/world/src/sim.rs
++++ b/crates/world/src/sim.rs
+@@ -79,7 +79,7 @@
+     d.regions.comments.clear();
+     d.prices.comments.clear();
+     let mut h = Fnv64::new();
+-    for (file, text) in d.to_texts() {
++    for (file, text) in d.to_texts().into_iter().filter(|(f, _)| *f != "characters.txt") {
+         h.write(file.as_bytes());
+         h.write(&[0]);
+         h.write(text.as_bytes());

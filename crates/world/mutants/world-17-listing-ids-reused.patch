@@ -1,0 +1,13 @@
+Bug: Every listing gets the same id, overwriting the previous listing.
+
+--- a/crates/world/src/market.rs
++++ b/crates/world/src/market.rs
+@@ -187,7 +187,7 @@
+         let left = held(e, item).checked_sub(qty).ok_or(Rejection::NotEnoughItems)?;
+ 
+         let id = self.next_listing;
+-        self.next_listing = id.checked_add(1).expect("listing id overflow");
++        self.next_listing = id.checked_add(0).expect("listing id overflow");
+         set_held(self.entity_mut(entity), item, left);
+         let listing = Listing { seller: entity, region: region.clone(), item: item.clone(), qty, unit_cents };
+         self.listings.insert(id, listing);

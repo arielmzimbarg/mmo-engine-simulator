@@ -1,0 +1,13 @@
+Bug: The fee is taken from the seller but never reaches the region's treasury.
+
+--- a/crates/world/src/market.rs
++++ b/crates/world/src/market.rs
+@@ -251,7 +251,7 @@
+         b.wallet = buyer_wallet;
+         set_held(b, &item, buyer_items);
+         self.entity_mut(seller_id).wallet = seller_wallet;
+-        self.regions.get_mut(&region).expect("checked above").treasury = treasury;
++        let _ = treasury;
+         let l = self.listings.get_mut(&listing).expect("checked above");
+         l.qty -= qty;
+         if l.qty == 0 {

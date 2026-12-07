@@ -1,0 +1,13 @@
+Bug: Sales to NPC traders produce no Trade event.
+
+--- a/crates/world/src/trader.rs
++++ b/crates/world/src/trader.rs
+@@ -190,7 +190,7 @@
+             let b = Buyback { player: entity, region: region.clone(), item: item.clone(), qty, unit_cents: offer, expires };
+             self.buybacks.insert(id, b);
+         }
+-        self.emit(WorldEvent::Trade {
++        let _ = (WorldEvent::Trade {
+             region: region.clone(),
+             seller: entity,
+             buyer: trader,

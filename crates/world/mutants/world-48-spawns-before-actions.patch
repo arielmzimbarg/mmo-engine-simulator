@@ -1,0 +1,16 @@
+Bug: The spawn step runs before the actions of the tick instead of after them.
+
+--- a/crates/world/src/travel.rs
++++ b/crates/world/src/travel.rs
+@@ -159,10 +159,10 @@
+         self.tick_events.clear();
+         self.expire_buybacks();
+         self.arrivals();
++        self.spawn_enemies();
+         for a in actions {
+             let _ignored = self.apply(a);
+         }
+-        self.spawn_enemies();
+         &self.tick_events
+     }
+ 

@@ -1,0 +1,13 @@
+Bug: A player can list on any known region's market, not only the one they are in.
+
+--- a/crates/world/src/market.rs
++++ b/crates/world/src/market.rs
+@@ -171,7 +171,7 @@
+         unit_cents: Money,
+     ) -> Result<(), Rejection> {
+         let e = self.market_user(entity)?;
+-        if &e.region != region {
++        if !self.regions.contains_key(region) {
+             return Err(Rejection::WrongRegion);
+         }
+         if qty == 0 {

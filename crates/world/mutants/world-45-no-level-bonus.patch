@@ -1,0 +1,13 @@
+Bug: Spawned enemies always have the base level (the rolled bonus is dropped).
+
+--- a/crates/world/src/spawn.rs
++++ b/crates/world/src/spawn.rs
+@@ -128,7 +128,7 @@
+             let id = EntityId(ENEMY_ID_BASE.checked_add(self.next_enemy).expect("enemy id overflow"));
+             assert!(is_enemy(id), "enemy id range exhausted");
+             self.next_enemy += 1;
+-            let level = base.saturating_add(bonus);
++            let level = base;
+             let enemy = EnemyInstance { kind: kind.clone(), region: region.clone(), level, drop_rate, spawned: self.tick };
+             self.enemies.insert(id, enemy);
+             self.emit(WorldEvent::EnemySpawned { enemy: id, kind, region, level });

@@ -1,0 +1,12 @@
+Bug: Every event is recorded with tick 0 instead of the current tick.
+
+--- a/crates/world/src/events.rs
++++ b/crates/world/src/events.rs
+@@ -65,6 +65,6 @@
+ 
+     /// Record an event at the current tick.
+     pub(crate) fn emit(&mut self, event: WorldEvent) {
+-        self.tick_events.push(WorldEventRecord { tick: self.tick, event });
++        self.tick_events.push(WorldEventRecord { tick: 0, event });
+     }
+ }

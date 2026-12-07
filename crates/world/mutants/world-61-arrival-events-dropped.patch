@@ -1,0 +1,15 @@
+Bug: Arrivals move the entity but log no Moved event.
+
+--- a/crates/world/src/travel.rs
++++ b/crates/world/src/travel.rs
+@@ -222,9 +222,7 @@
+                 moved.push(WorldEvent::Moved { entity: *id, from, to: j.to });
+             }
+         }
+-        for event in moved {
+-            self.emit(event);
+-        }
++        let _ = moved;
+     }
+ 
+     /// Ids of entities currently travelling, ascending.

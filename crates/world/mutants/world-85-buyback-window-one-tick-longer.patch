@@ -1,0 +1,12 @@
+Bug: Buybacks expire one tick late.
+
+--- a/crates/world/src/trader.rs
++++ b/crates/world/src/trader.rs
+@@ -288,6 +288,6 @@
+     /// the start of every tick.
+     pub(crate) fn expire_buybacks(&mut self) {
+         let tick = self.tick;
+-        self.buybacks.retain(|_, b| tick < b.expires);
++        self.buybacks.retain(|_, b| tick <= b.expires);
+     }
+ }

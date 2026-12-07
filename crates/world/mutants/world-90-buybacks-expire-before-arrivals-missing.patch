@@ -1,0 +1,12 @@
+Bug: The tick no longer removes expired buybacks at its start.
+
+--- a/crates/world/src/travel.rs
++++ b/crates/world/src/travel.rs
+@@ -157,7 +157,6 @@
+     pub fn step(&mut self, actions: &[WorldAction]) -> &[WorldEventRecord] {
+         self.tick = self.tick.checked_add(1).expect("tick overflow");
+         self.tick_events.clear();
+-        self.expire_buybacks();
+         self.arrivals();
+         for a in actions {
+             let _ignored = self.apply(a);

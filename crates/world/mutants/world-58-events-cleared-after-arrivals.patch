@@ -1,0 +1,15 @@
+Bug: The events are cleared after the arrivals instead of before (Moved events are lost).
+
+--- a/crates/world/src/travel.rs
++++ b/crates/world/src/travel.rs
+@@ -156,9 +156,9 @@
+     /// events (also available from [`WorldState::events`] until the next `step`).
+     pub fn step(&mut self, actions: &[WorldAction]) -> &[WorldEventRecord] {
+         self.tick = self.tick.checked_add(1).expect("tick overflow");
+-        self.tick_events.clear();
+         self.expire_buybacks();
+         self.arrivals();
++        self.tick_events.clear();
+         for a in actions {
+             let _ignored = self.apply(a);
+         }

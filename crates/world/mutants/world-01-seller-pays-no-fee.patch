@@ -1,0 +1,13 @@
+Bug: The seller keeps the whole total: the fee is not taken from the seller (money is created).
+
+--- a/crates/world/src/market.rs
++++ b/crates/world/src/market.rs
+@@ -266,7 +266,7 @@
+     pub(crate) fn split_sale(&self, region: &RegionId, total: Money) -> Result<(Money, Money, Money), Rejection> {
+         let node = self.regions.get(region).expect("sales only happen in known regions");
+         let fee = fee(total, node.tax_rate).ok_or(Rejection::Overflow)?;
+-        let proceeds = total.checked_sub(fee).ok_or(Rejection::Overflow)?;
++        let proceeds = total;
+         let treasury = node.treasury.checked_add(fee).ok_or(Rejection::Overflow)?;
+         Ok((proceeds, fee, treasury))
+     }

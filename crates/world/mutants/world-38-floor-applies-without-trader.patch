@@ -1,0 +1,14 @@
+Bug: A region with NPC rate 0 (no trader) still buys at the floor.
+
+--- a/crates/world/src/trader.rs
++++ b/crates/world/src/trader.rs
+@@ -135,9 +135,6 @@
+     pub fn npc_offer(&self, region: &RegionId, item: &ItemId) -> Option<Money> {
+         let node = self.regions.get(region)?;
+         let value = self.catalog.get(item)?;
+-        if node.npc_buy_rate == Fixed::ZERO {
+-            return Some(Money::ZERO);
+-        }
+         let share = value.mul_fixed(node.npc_buy_rate)?;
+         let offer = node.npc_floors.get(item).map_or(share, |floor| share.max(*floor));
+         Some(node.npc_stock.get(item).map_or(offer, |price| offer.min(*price)))

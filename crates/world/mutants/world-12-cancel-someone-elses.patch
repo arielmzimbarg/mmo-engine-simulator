@@ -1,0 +1,13 @@
+Bug: Anyone can cancel any listing (and receive its items).
+
+--- a/crates/world/src/market.rs
++++ b/crates/world/src/market.rs
+@@ -202,7 +202,7 @@
+     pub(crate) fn cancel(&mut self, entity: EntityId, listing: u64) -> Result<(), Rejection> {
+         self.entities.get(&entity).ok_or(Rejection::UnknownEntity)?;
+         let l = self.listings.get(&listing).ok_or(Rejection::UnknownListing)?;
+-        if l.seller != entity {
++        if false {
+             return Err(Rejection::NotSeller);
+         }
+         let e = self.market_user(entity)?;

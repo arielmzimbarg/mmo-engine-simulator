@@ -1,0 +1,13 @@
+Bug: The level bonus can be one higher than floor(danger * level_bonus_per_danger).
+
+--- a/crates/world/src/spawn.rs
++++ b/crates/world/src/spawn.rs
+@@ -117,7 +117,7 @@
+                 continue;
+             }
+             let pick = rng.weighted(&weights).expect("spawn weights are >= 1");
+-            let bonus = rng.range_inclusive(0, max_bonus);
++            let bonus = rng.range_inclusive(0, max_bonus + 1);
+             let bonus = u32::try_from(bonus).expect("0..=100");
+ 
+             let kind = self.regions[&region].spawns[pick].enemy.clone();

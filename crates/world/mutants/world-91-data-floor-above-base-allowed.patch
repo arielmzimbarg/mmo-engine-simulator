@@ -1,0 +1,13 @@
+Bug: validate_data accepts a prices.txt floor above the base price (traders would buy below the floor).
+
+--- a/crates/world/src/rules.rs
++++ b/crates/world/src/rules.rs
+@@ -98,7 +98,7 @@
+     }
+     for (id, record) in &data.prices.records {
+         for p in &record.prices {
+-            if p.floor_cents > p.base_cents {
++            if false && p.floor_cents > p.base_cents {
+                 return bad(format!(
+                     "prices `{id}`: `{}` floor_cents {} is above base_cents {}",
+                     p.item,

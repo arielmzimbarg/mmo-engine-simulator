@@ -1,0 +1,13 @@
+Bug: The NPC trader ignores the prices.txt floor and pays only its share of the value.
+
+--- a/crates/world/src/trader.rs
++++ b/crates/world/src/trader.rs
+@@ -139,7 +139,7 @@
+             return Some(Money::ZERO);
+         }
+         let share = value.mul_fixed(node.npc_buy_rate)?;
+-        let offer = node.npc_floors.get(item).map_or(share, |floor| share.max(*floor));
++        let offer = share;
+         Some(node.npc_stock.get(item).map_or(offer, |price| offer.min(*price)))
+     }
+ 

@@ -1,0 +1,12 @@
+Bug: A fully bought-back buyback stays with 0 units.
+
+--- a/crates/world/src/trader.rs
++++ b/crates/world/src/trader.rs
+@@ -270,7 +270,6 @@
+         let b = self.buybacks.get_mut(&buyback).expect("checked above");
+         b.qty -= qty;
+         if b.qty == 0 {
+-            self.buybacks.remove(&buyback);
+         }
+         self.emit(WorldEvent::Trade {
+             region,

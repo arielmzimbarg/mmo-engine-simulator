@@ -1,0 +1,13 @@
+Bug: The NPC trader pays 100% of the reference value instead of its rate.
+
+--- a/crates/world/src/trader.rs
++++ b/crates/world/src/trader.rs
+@@ -138,7 +138,7 @@
+         if node.npc_buy_rate == Fixed::ZERO {
+             return Some(Money::ZERO);
+         }
+-        let share = value.mul_fixed(node.npc_buy_rate)?;
++        let share = *value;
+         let offer = node.npc_floors.get(item).map_or(share, |floor| share.max(*floor));
+         Some(node.npc_stock.get(item).map_or(offer, |price| offer.min(*price)))
+     }

@@ -1,0 +1,13 @@
+Bug: Out-of-range spawn rules are accepted.
+
+--- a/crates/world/src/travel.rs
++++ b/crates/world/src/travel.rs
+@@ -104,7 +104,7 @@
+         validate_data(data)?;
+         let market = &rules.market;
+         market.validate(|id| data.regions.records.contains_key(id))?;
+-        rules.spawn.validate()?;
++        let _ = rules.spawn.validate();
+         let regions = (0u64..)
+             .zip(data.regions.records.values())
+             .map(|(i, r)| {

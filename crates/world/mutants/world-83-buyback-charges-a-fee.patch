@@ -1,0 +1,12 @@
+Bug: Buying back also charges the region's fee (the price is no longer the same).
+
+--- a/crates/world/src/trader.rs
++++ b/crates/world/src/trader.rs
+@@ -259,6 +259,7 @@
+         }
+         // Fits: the trader paid unit_cents * (at least) qty when it bought them.
+         let total = b.unit_cents.checked_times(i64::from(qty)).ok_or(Rejection::InsufficientFunds)?;
++        let total = total + crate::market::fee(total, self.regions[&b.region].tax_rate).ok_or(Rejection::Overflow)?;
+         let wallet = e.wallet.checked_sub(total).filter(|w| *w >= Money::ZERO).ok_or(Rejection::InsufficientFunds)?;
+         let have = held(e, &b.item).checked_add(qty).ok_or(Rejection::Overflow)?;
+ 

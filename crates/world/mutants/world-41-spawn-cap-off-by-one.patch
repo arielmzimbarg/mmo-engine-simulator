@@ -1,0 +1,13 @@
+Bug: A region holds one enemy more than its cap.
+
+--- a/crates/world/src/spawn.rs
++++ b/crates/world/src/spawn.rs
+@@ -105,7 +105,7 @@
+             let danger = node.danger;
+             let cap = danger.saturating_mul(rules.alive_per_danger);
+             let alive = self.enemies.values().filter(|e| e.region == region).count();
+-            if alive >= cap as usize {
++            if alive > cap as usize {
+                 continue;
+             }
+             let danger_f = Fixed::from_int(i64::from(danger));

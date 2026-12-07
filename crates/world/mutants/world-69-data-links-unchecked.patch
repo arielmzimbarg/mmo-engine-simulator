@@ -1,0 +1,13 @@
+Bug: validate_data accepts links to unknown regions.
+
+--- a/crates/world/src/rules.rs
++++ b/crates/world/src/rules.rs
+@@ -74,7 +74,7 @@
+     let bad = |what: String| Err(SetupError::InvalidData { what });
+     for (id, r) in &data.regions.records {
+         for l in &r.links {
+-            if !data.regions.records.contains_key(&l.to) {
++            if false && !data.regions.records.contains_key(&l.to) {
+                 return bad(format!("region `{id}`: link to unknown region `{}`", l.to));
+             }
+             if l.travel_ticks == 0 {

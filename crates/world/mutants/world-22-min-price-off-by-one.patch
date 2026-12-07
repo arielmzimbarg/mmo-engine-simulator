@@ -1,0 +1,13 @@
+Bug: min_unit_price reports one cent more than the true minimum.
+
+--- a/crates/world/src/market.rs
++++ b/crates/world/src/market.rs
+@@ -142,7 +142,7 @@
+         let mid = lo + (hi - lo) / 2;
+         if keeps_a_cent(mid) { hi = mid } else { lo = mid + 1 }
+     }
+-    Some(Money::from_cents(lo))
++    Some(Money::from_cents(lo + 1))
+ }
+ 
+ impl WorldState {

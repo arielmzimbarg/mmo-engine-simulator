@@ -1,0 +1,13 @@
+Bug: Under the default AtMarket access, travellers can still trade.
+
+--- a/crates/world/src/market.rs
++++ b/crates/world/src/market.rs
+@@ -276,7 +276,7 @@
+     pub(crate) fn market_user(&self, entity: EntityId) -> Result<&Entity, Rejection> {
+         let e = self.entities.get(&entity).ok_or(Rejection::UnknownEntity)?;
+         match self.market_access {
+-            MarketAccess::AtMarket if e.journey.is_some() => Err(Rejection::NotIdle),
++            MarketAccess::AtMarket if false => Err(Rejection::NotIdle),
+             MarketAccess::AtMarket | MarketAccess::InRegion => Ok(e),
+         }
+     }

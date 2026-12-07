@@ -1,0 +1,13 @@
+Bug: drop_table returns the base weights (the drop rate has no effect).
+
+--- a/crates/world/src/spawn.rs
++++ b/crates/world/src/spawn.rs
+@@ -82,7 +82,7 @@
+             id: base.id.clone(),
+             rolls: base.rolls,
+             nothing_weight: base.nothing_weight,
+-            entries: base.entries.iter().map(|e| DropEntry { weight: scale(e.weight), ..e.clone() }).collect(),
++            entries: base.entries.iter().map(|e| DropEntry { weight: e.weight, ..e.clone() }).collect(),
+         }
+     }
+ }

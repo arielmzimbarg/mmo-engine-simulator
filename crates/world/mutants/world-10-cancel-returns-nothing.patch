@@ -1,0 +1,13 @@
+Bug: Cancelling removes the listing but the unsold items are lost.
+
+--- a/crates/world/src/market.rs
++++ b/crates/world/src/market.rs
+@@ -212,7 +212,7 @@
+         let back = held(e, &l.item).checked_add(l.qty).ok_or(Rejection::Overflow)?;
+ 
+         let l = self.listings.remove(&listing).expect("checked above");
+-        set_held(self.entity_mut(entity), &l.item, back);
++        let _ = back;
+         Ok(())
+     }
+ 

@@ -1,0 +1,13 @@
+Bug: The fee is rounded down instead of to the nearest cent (6.5 -> 6).
+
+--- a/crates/world/src/market.rs
++++ b/crates/world/src/market.rs
+@@ -122,7 +122,7 @@
+     if tax_rate == Fixed::ZERO {
+         return Some(Money::ZERO);
+     }
+-    total.mul_fixed(tax_rate).map(|t| t.max(Money::from_cents(1)))
++    Some(Money::from_cents(total.cents() * tax_rate.raw() / 10_000).max(Money::from_cents(1)))
+ }
+ 
+ /// The lowest unit price that leaves the seller at least 1 cent after the fee

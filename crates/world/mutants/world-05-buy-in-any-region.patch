@@ -1,0 +1,13 @@
+Bug: A player can buy from a listing on another region's market.
+
+--- a/crates/world/src/market.rs
++++ b/crates/world/src/market.rs
+@@ -225,7 +225,7 @@
+         self.entities.get(&buyer).ok_or(Rejection::UnknownEntity)?;
+         let l = self.listings.get(&listing).ok_or(Rejection::UnknownListing)?;
+         let b = self.market_user(buyer)?;
+-        if b.region != l.region {
++        if false {
+             return Err(Rejection::WrongRegion);
+         }
+         if l.seller == buyer {

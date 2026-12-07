@@ -1,0 +1,13 @@
+Bug: Trader ids start at NPC_ID_BASE + 1 instead of NPC_ID_BASE.
+
+--- a/crates/world/src/travel.rs
++++ b/crates/world/src/travel.rs
+@@ -115,7 +115,7 @@
+                     links: r.links.iter().map(|l| (l.to.clone(), l.travel_ticks)).collect(),
+                     tax_rate: r.tax_rate,
+                     treasury: Money::ZERO,
+-                    trader: EntityId(NPC_ID_BASE + i),
++                    trader: EntityId(NPC_ID_BASE + i + 1),
+                     npc_buy_rate: market.npc_rate_for(&r.id),
+                     npc_floors: floors,
+                     npc_stock: stock_for(data, r),

@@ -1,0 +1,13 @@
+Bug: Regions spawn in descending id order (changes ids and draw order).
+
+--- a/crates/world/src/spawn.rs
++++ b/crates/world/src/spawn.rs
+@@ -96,7 +96,7 @@
+     /// The spawn step of a tick (see the module docs).
+     pub(crate) fn spawn_enemies(&mut self) {
+         let rules = self.spawn_rules.clone();
+-        let regions: Vec<_> = self.regions.keys().cloned().collect();
++        let regions: Vec<_> = self.regions.keys().rev().cloned().collect();
+         for region in regions {
+             let node = &self.regions[&region];
+             if node.danger == 0 || node.spawns.is_empty() {

@@ -1,0 +1,13 @@
+Bug: Auction-house sales produce no Trade event.
+
+--- a/crates/world/src/market.rs
++++ b/crates/world/src/market.rs
+@@ -257,7 +257,7 @@
+         if l.qty == 0 {
+             self.listings.remove(&listing);
+         }
+-        self.emit(WorldEvent::Trade { region, seller: seller_id, buyer, item, qty, unit_cents, tax_cents: fee });
++        let _ = WorldEvent::Trade { region, seller: seller_id, buyer, item, qty, unit_cents, tax_cents: fee };
+         Ok(())
+     }
+ 

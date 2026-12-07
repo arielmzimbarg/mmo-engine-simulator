@@ -1,0 +1,13 @@
+Bug: The enemy is picked uniformly instead of by spawn weight.
+
+--- a/crates/world/src/spawn.rs
++++ b/crates/world/src/spawn.rs
+@@ -116,7 +116,7 @@
+             if !rng.chance(chance) {
+                 continue;
+             }
+-            let pick = rng.weighted(&weights).expect("spawn weights are >= 1");
++            let pick = rng.below(weights.len() as u64) as usize;
+             let bonus = rng.range_inclusive(0, max_bonus);
+             let bonus = u32::try_from(bonus).expect("0..=100");
+ 

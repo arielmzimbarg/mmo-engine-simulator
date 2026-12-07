@@ -1,0 +1,13 @@
+Bug: Only NPC trader ids are reserved; players can take spawned-enemy ids.
+
+--- a/crates/world/src/spawn.rs
++++ b/crates/world/src/spawn.rs
+@@ -59,7 +59,7 @@
+ /// [`ENEMY_ID_BASE`], NPC traders from [`crate::trader::NPC_ID_BASE`]).
+ /// `Spawn` refuses these ids.
+ pub fn is_reserved(id: EntityId) -> bool {
+-    id.0 >= ENEMY_ID_BASE
++    id.0 >= crate::trader::NPC_ID_BASE
+ }
+ 
+ /// Whether `id` is in the spawned-enemy range (below the NPC trader range).

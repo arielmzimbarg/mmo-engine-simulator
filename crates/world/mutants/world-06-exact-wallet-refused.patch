@@ -1,0 +1,13 @@
+Bug: Off by one: a buyer who has exactly the total is refused.
+
+--- a/crates/world/src/market.rs
++++ b/crates/world/src/market.rs
+@@ -240,7 +240,7 @@
+         // Fits: `List` checked `unit_cents * listed qty`, and qty <= listed qty.
+         let total = l.unit_cents.checked_times(i64::from(qty)).expect("bounded when listed");
+         let buyer_wallet =
+-            b.wallet.checked_sub(total).filter(|w| *w >= Money::ZERO).ok_or(Rejection::InsufficientFunds)?;
++            b.wallet.checked_sub(total).filter(|w| *w > Money::ZERO).ok_or(Rejection::InsufficientFunds)?;
+         let buyer_items = held(b, &l.item).checked_add(qty).ok_or(Rejection::Overflow)?;
+         let seller = self.entities.get(&l.seller).expect("entities are never removed");
+         let (proceeds, fee, treasury) = self.split_sale(&l.region, total)?;

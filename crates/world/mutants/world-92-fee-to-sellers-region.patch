@@ -1,0 +1,14 @@
+Bug: An auction sale's fee goes to the seller's current region instead of the region of the sale.
+
+--- a/crates/world/src/market.rs
++++ b/crates/world/src/market.rs
+@@ -251,7 +251,8 @@
+         b.wallet = buyer_wallet;
+         set_held(b, &item, buyer_items);
+         self.entity_mut(seller_id).wallet = seller_wallet;
+-        self.regions.get_mut(&region).expect("checked above").treasury = treasury;
++        let seller_region = self.entities[&seller_id].region.clone();
++        self.regions.get_mut(&seller_region).expect("checked above").treasury = treasury;
+         let l = self.listings.get_mut(&listing).expect("checked above");
+         l.qty -= qty;
+         if l.qty == 0 {

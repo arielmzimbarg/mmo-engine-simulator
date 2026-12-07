@@ -1,0 +1,13 @@
+Bug: Out-of-range NPC rates and unknown override regions are accepted.
+
+--- a/crates/world/src/travel.rs
++++ b/crates/world/src/travel.rs
+@@ -103,7 +103,7 @@
+     pub fn from_data_with(seed: u64, data: &DataSet, rules: &WorldRules) -> Result<WorldState, SetupError> {
+         validate_data(data)?;
+         let market = &rules.market;
+-        market.validate(|id| data.regions.records.contains_key(id))?;
++        let _ = market.validate(|id| data.regions.records.contains_key(id));
+         rules.spawn.validate()?;
+         let regions = (0u64..)
+             .zip(data.regions.records.values())

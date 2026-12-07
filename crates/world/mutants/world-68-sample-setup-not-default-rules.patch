@@ -1,0 +1,15 @@
+Bug: WorldSetup::sample uses non-default rules (InRegion access).
+
+--- a/crates/world/src/sim.rs
++++ b/crates/world/src/sim.rs
+@@ -55,7 +55,9 @@
+ impl WorldSetup {
+     /// The sample data and the default rules.
+     pub fn sample() -> WorldSetup {
+-        WorldSetup { data: sample_data(), rules: WorldRules::default() }
++        let mut rules = WorldRules::default();
++        rules.market.access = crate::state::MarketAccess::InRegion;
++        WorldSetup { data: sample_data(), rules }
+     }
+ 
+     /// A fresh world at tick 0, or why this setup can't build one. `Sim::new`

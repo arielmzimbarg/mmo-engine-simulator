@@ -1,0 +1,12 @@
+Bug: A listing that sells out stays on the market with 0 units.
+
+--- a/crates/world/src/market.rs
++++ b/crates/world/src/market.rs
+@@ -255,7 +255,6 @@
+         let l = self.listings.get_mut(&listing).expect("checked above");
+         l.qty -= qty;
+         if l.qty == 0 {
+-            self.listings.remove(&listing);
+         }
+         self.emit(WorldEvent::Trade { region, seller: seller_id, buyer, item, qty, unit_cents, tax_cents: fee });
+         Ok(())

@@ -1,0 +1,13 @@
+Bug: from_data_with does not validate the data at all.
+
+--- a/crates/world/src/travel.rs
++++ b/crates/world/src/travel.rs
+@@ -101,7 +101,7 @@
+     /// it for loaded files) and out-of-range rules, in that order.
+     /// Region `i` (in id order) gets trader `NPC_ID_BASE + i`.
+     pub fn from_data_with(seed: u64, data: &DataSet, rules: &WorldRules) -> Result<WorldState, SetupError> {
+-        validate_data(data)?;
++        let _ = validate_data;
+         let market = &rules.market;
+         market.validate(|id| data.regions.records.contains_key(id))?;
+         rules.spawn.validate()?;

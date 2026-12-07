@@ -1,0 +1,13 @@
+Bug: When a trader sells, the fee never reaches the treasury.
+
+--- a/crates/world/src/trader.rs
++++ b/crates/world/src/trader.rs
+@@ -227,7 +227,7 @@
+         let e = self.entity_mut(entity);
+         e.wallet = wallet;
+         set_held(e, item, have);
+-        self.regions.get_mut(region).expect("checked above").treasury = treasury;
++        let _ = treasury;
+         self.emit(WorldEvent::Trade {
+             region: region.clone(),
+             seller: trader,

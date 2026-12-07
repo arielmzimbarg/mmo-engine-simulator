@@ -1,0 +1,15 @@
+Bug: Holdings keep items with count 0 (same holdings, different checksum).
+
+--- a/crates/world/src/market.rs
++++ b/crates/world/src/market.rs
+@@ -293,9 +293,5 @@
+ 
+ /// Set the count of `item`, dropping the entry at 0 (holdings never store 0).
+ pub(crate) fn set_held(e: &mut Entity, item: &ItemId, qty: u32) {
+-    if qty == 0 {
+-        e.items.remove(item);
+-    } else {
+-        e.items.insert(item.clone(), qty);
+-    }
++    e.items.insert(item.clone(), qty);
+ }

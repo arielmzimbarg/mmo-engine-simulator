@@ -1,0 +1,13 @@
+Bug: drop_table also scales nothing_weight (the drop chance does not change).
+
+--- a/crates/world/src/spawn.rs
++++ b/crates/world/src/spawn.rs
+@@ -81,7 +81,7 @@
+         DropTable {
+             id: base.id.clone(),
+             rolls: base.rolls,
+-            nothing_weight: base.nothing_weight,
++            nothing_weight: scale(base.nothing_weight),
+             entries: base.entries.iter().map(|e| DropEntry { weight: scale(e.weight), ..e.clone() }).collect(),
+         }
+     }

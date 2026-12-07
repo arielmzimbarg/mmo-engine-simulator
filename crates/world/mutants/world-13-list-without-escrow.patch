@@ -1,0 +1,13 @@
+Bug: Listing does not take the items out of the seller's holdings (double selling).
+
+--- a/crates/world/src/market.rs
++++ b/crates/world/src/market.rs
+@@ -188,7 +188,7 @@
+ 
+         let id = self.next_listing;
+         self.next_listing = id.checked_add(1).expect("listing id overflow");
+-        set_held(self.entity_mut(entity), item, left);
++        let _ = left;
+         let listing = Listing { seller: entity, region: region.clone(), item: item.clone(), qty, unit_cents };
+         self.listings.insert(id, listing);
+         Ok(())

@@ -1,0 +1,13 @@
+Bug: NPC floors are loaded from prices.txt base_cents instead of floor_cents.
+
+--- a/crates/world/src/travel.rs
++++ b/crates/world/src/travel.rs
+@@ -109,7 +109,7 @@
+             .zip(data.regions.records.values())
+             .map(|(i, r)| {
+                 let floors = data.prices.records.get(&r.id).map_or_else(BTreeMap::new, |p| {
+-                    p.prices.iter().map(|e| (e.item.clone(), e.floor_cents)).collect()
++                    p.prices.iter().map(|e| (e.item.clone(), e.base_cents)).collect()
+                 });
+                 let node = RegionNode {
+                     links: r.links.iter().map(|l| (l.to.clone(), l.travel_ticks)).collect(),

@@ -1,0 +1,15 @@
+Bug: Sim::new builds the world with the default rules instead of the setup's.
+
+--- a/crates/world/src/sim.rs
++++ b/crates/world/src/sim.rs
+@@ -106,7 +106,9 @@
+     /// A fresh world built from `setup`. Panics if the setup is invalid; use
+     /// [`WorldSetup::build`] to get the error instead.
+     fn new(seed: u64, setup: &WorldSetup) -> Self {
+-        setup.build(seed).unwrap_or_else(|e| panic!("invalid world setup: {e:?}"))
++        WorldSetup { data: setup.data.clone(), rules: WorldRules::default() }
++            .build(seed)
++            .unwrap_or_else(|e| panic!("invalid world setup: {e:?}"))
+     }
+ 
+     /// [`setup_parts`]: `data` and `rules`.

@@ -1,0 +1,13 @@
+Bug: validate_data accepts tax rates outside 0..=1.
+
+--- a/crates/world/src/rules.rs
++++ b/crates/world/src/rules.rs
+@@ -81,7 +81,7 @@
+                 return bad(format!("region `{id}`: link to `{}` has travel_ticks 0", l.to));
+             }
+         }
+-        if !(Fixed::ZERO..=Fixed::ONE).contains(&r.tax_rate) {
++        if false && !(Fixed::ZERO..=Fixed::ONE).contains(&r.tax_rate) {
+             return bad(format!("region `{id}`: tax_rate {} is outside 0..=1", r.tax_rate));
+         }
+         if r.danger > 10 {

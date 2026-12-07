@@ -1,0 +1,13 @@
+Bug: The fee has no 1-cent minimum (0% regions and tiny sales pay nothing).
+
+--- a/crates/world/src/market.rs
++++ b/crates/world/src/market.rs
+@@ -122,7 +122,7 @@
+     if tax_rate == Fixed::ZERO {
+         return Some(Money::ZERO);
+     }
+-    total.mul_fixed(tax_rate).map(|t| t.max(Money::from_cents(1)))
++    total.mul_fixed(tax_rate)
+ }
+ 
+ /// The lowest unit price that leaves the seller at least 1 cent after the fee

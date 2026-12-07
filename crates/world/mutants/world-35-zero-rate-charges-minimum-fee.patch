@@ -1,0 +1,14 @@
+Bug: Regions with a 0% tax rate still charge the 1-cent minimum fee.
+
+--- a/crates/world/src/market.rs
++++ b/crates/world/src/market.rs
+@@ -119,9 +119,6 @@
+ /// 0, else `max(1 cent, total * tax_rate)` (rounded to the cent, ties away from
+ /// zero). `None` on overflow (impossible for rates in 0..=1).
+ pub fn fee(total: Money, tax_rate: Fixed) -> Option<Money> {
+-    if tax_rate == Fixed::ZERO {
+-        return Some(Money::ZERO);
+-    }
+     total.mul_fixed(tax_rate).map(|t| t.max(Money::from_cents(1)))
+ }
+ 

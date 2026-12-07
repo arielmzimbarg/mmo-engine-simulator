@@ -1,0 +1,13 @@
+Bug: Deposit of 0 cents is accepted (no-op actions stop being ignored).
+
+--- a/crates/world/src/setup.rs
++++ b/crates/world/src/setup.rs
+@@ -40,7 +40,7 @@
+     /// `Deposit`: add `cents` to the entity's wallet (see the module docs).
+     pub(crate) fn deposit(&mut self, entity: EntityId, cents: Money) -> Result<(), Rejection> {
+         let e = self.entities.get(&entity).ok_or(Rejection::UnknownEntity)?;
+-        if cents < Money::from_cents(1) {
++        if cents < Money::ZERO {
+             return Err(Rejection::BadAmount);
+         }
+         let wallet = e.wallet.checked_add(cents).ok_or(Rejection::Overflow)?;

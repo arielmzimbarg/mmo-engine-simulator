@@ -1,0 +1,14 @@
+Bug: Selling to the NPC trader pays the seller the whole total (no fee).
+
+--- a/crates/world/src/trader.rs
++++ b/crates/world/src/trader.rs
+@@ -176,7 +176,8 @@
+         }
+         let total = offer.checked_times(i64::from(qty)).ok_or(Rejection::Overflow)?;
+         let (proceeds, fee, treasury) = self.split_sale(region, total)?;
+-        let wallet = e.wallet.checked_add(proceeds).ok_or(Rejection::Overflow)?;
++        let _ = proceeds;
++        let wallet = e.wallet.checked_add(total).ok_or(Rejection::Overflow)?;
+ 
+         let trader = self.regions[region].trader;
+         let e = self.entity_mut(entity);

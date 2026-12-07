@@ -1,0 +1,12 @@
+Bug: step no longer clears the previous tick's events (they pile up forever, the old behaviour).
+
+--- a/crates/world/src/travel.rs
++++ b/crates/world/src/travel.rs
+@@ -156,7 +156,6 @@
+     /// events (also available from [`WorldState::events`] until the next `step`).
+     pub fn step(&mut self, actions: &[WorldAction]) -> &[WorldEventRecord] {
+         self.tick = self.tick.checked_add(1).expect("tick overflow");
+-        self.tick_events.clear();
+         self.expire_buybacks();
+         self.arrivals();
+         for a in actions {

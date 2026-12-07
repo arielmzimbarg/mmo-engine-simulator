@@ -1,0 +1,13 @@
+Bug: Selling to a trader records no buyback.
+
+--- a/crates/world/src/trader.rs
++++ b/crates/world/src/trader.rs
+@@ -183,7 +183,7 @@
+         e.wallet = wallet;
+         set_held(e, item, left);
+         self.regions.get_mut(region).expect("checked above").treasury = treasury;
+-        if self.buyback_ticks > 0 {
++        if false && self.buyback_ticks > 0 {
+             let id = self.next_buyback;
+             self.next_buyback = id.checked_add(1).expect("buyback id overflow");
+             let expires = self.tick.saturating_add(self.buyback_ticks);

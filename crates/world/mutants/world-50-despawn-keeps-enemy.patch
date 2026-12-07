@@ -1,0 +1,13 @@
+Bug: Despawn logs the event but the enemy stays alive.
+
+--- a/crates/world/src/spawn.rs
++++ b/crates/world/src/spawn.rs
+@@ -137,7 +137,7 @@
+ 
+     /// `Despawn`: remove a spawned enemy. Rejection: `UnknownEnemy`.
+     pub(crate) fn despawn(&mut self, enemy: EntityId) -> Result<(), Rejection> {
+-        let e = self.enemies.remove(&enemy).ok_or(Rejection::UnknownEnemy)?;
++        let e = self.enemies.get(&enemy).cloned().ok_or(Rejection::UnknownEnemy)?;
+         self.emit(WorldEvent::EnemyDespawned { enemy, region: e.region });
+         Ok(())
+     }

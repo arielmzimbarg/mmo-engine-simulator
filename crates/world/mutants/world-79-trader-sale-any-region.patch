@@ -1,0 +1,13 @@
+Bug: A player can buy from another region's trader.
+
+--- a/crates/world/src/trader.rs
++++ b/crates/world/src/trader.rs
+@@ -211,7 +211,7 @@
+         qty: u32,
+     ) -> Result<(), Rejection> {
+         let e = self.market_user(entity)?;
+-        if &e.region != region {
++        if !self.regions.contains_key(region) {
+             return Err(Rejection::WrongRegion);
+         }
+         if qty == 0 {

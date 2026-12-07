@@ -1,0 +1,13 @@
+Bug: The NPC trader buys even when its offer is below the minimum price.
+
+--- a/crates/world/src/trader.rs
++++ b/crates/world/src/trader.rs
+@@ -171,7 +171,7 @@
+         let left = held(e, item).checked_sub(qty).ok_or(Rejection::NotEnoughItems)?;
+         // Held items are always catalog items (only `Grant` creates them).
+         let offer = self.npc_offer(region, item).ok_or(Rejection::Overflow)?;
+-        if self.min_price(region).is_none_or(|min| offer < min) {
++        if offer < Money::ZERO {
+             return Err(Rejection::BelowMinPrice);
+         }
+         let total = offer.checked_times(i64::from(qty)).ok_or(Rejection::Overflow)?;
