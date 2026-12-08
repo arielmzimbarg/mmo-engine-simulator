@@ -1,16 +1,16 @@
 diff --git a/crates/core/src/replay.rs b/crates/core/src/replay.rs
-index 28d62a6..9ffc3ff 100644
+index b9a6a93..8afc1fb 100644
 --- a/crates/core/src/replay.rs
 +++ b/crates/core/src/replay.rs
-@@ -216,10 +216,7 @@ pub fn verify<S: Sim>(replay: &Replay<S::Action>, setup: &S::Setup) -> Result<S,
+@@ -234,10 +234,7 @@ fn check_header<S: Canon, A>(replay: &Replay<A>, setup: &[(&str, u64)]) -> Resul
      if replay.schema != expected {
          return Err(ReplayError::SchemaMismatch { expected, found: replay.schema });
      }
--    let parts = setup_diff(&replay.setup, &S::setup_parts(setup));
+-    let parts = setup_diff(&replay.setup, setup);
 -    if !parts.is_empty() {
 -        return Err(ReplayError::SetupMismatch { parts });
 -    }
-+    let _ = setup_diff;
-     verify_from(S::new(replay.seed, setup), replay, S::tick)
++    let _ = (setup_diff, setup);
+     Ok(())
  }
  
