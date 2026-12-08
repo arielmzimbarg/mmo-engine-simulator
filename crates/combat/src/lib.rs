@@ -21,6 +21,7 @@ pub mod ailments;
 pub mod fight;
 pub mod loot;
 pub mod replay;
+pub mod rules;
 pub mod skills;
 pub mod state;
 pub mod tactics;
@@ -28,6 +29,7 @@ pub mod xp;
 
 pub use ailments::infliction_chance;
 pub use loot::{EnemyDrops, roll_drop_table};
+pub use rules::{CombatRules, RULES_REVISION, rules_hash};
 pub use fight::{
     FightResult, GUARD_DIVISOR, MAX_ENEMIES, MAX_PLAYERS, MAX_ROUNDS, RESISTANT_DAMAGE_PERCENT, REVIVE_HP, Rejection,
     RoundError, WEAK_DAMAGE_PERCENT, a_acts_first, affinity_damage, attack_damage, base_damage, guarded_damage,
