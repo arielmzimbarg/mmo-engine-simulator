@@ -1,0 +1,15 @@
+# The rules fingerprint hashes only RULES_REVISION, so changing a constant
+# (a cooldown, a chance) leaves old replays accepted under the new rules.
+# Rule: rules.rs, every constant in CombatRules changes the fingerprint.
+
+--- a/crates/combat/src/rules.rs
++++ b/crates/combat/src/rules.rs
+@@ -121,7 +121,7 @@ impl CombatRules {
+ 
+ /// Fingerprint of a set of rules: FNV-1a 64 over their canonical encoding.
+ pub fn rules_hash(rules: &CombatRules) -> u64 {
+-    fnv64(&to_bytes(rules))
++    fnv64(&to_bytes(&rules.revision))
+ }
+ 
+ /// The setup parts a fight replay records and checks: `rules`, the

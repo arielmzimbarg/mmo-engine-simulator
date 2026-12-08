@@ -140,6 +140,10 @@ Fight replays in core's replay format (thin wrappers over core's record_from / v
 - **a_refused_round_replays_identically**: A recorded round with a bad order changes nothing (same checksum as the round before) and replays identically.
 - **a_tampered_checksum_and_a_wrong_schema_are_caught**: A flipped checksum bit is a divergence at its round; a wrong schema hash is SchemaMismatch.
 - **an_empty_replay_still_checks_the_starting_fight**: A replay with no rounds verifies against its own starting fight and is refused (divergence at round 0) for another one: only the start checksum can catch that.
+- **a_replay_records_the_rules_fingerprint**: A recorded fight replay carries exactly one setup part, `rules`, the fingerprint of CombatRules::current(), and its text has the line `setup rules=<hash>`.
+- **a_replay_made_under_other_rules_is_refused_by_name**: A replay whose `rules` fingerprint differs from this build's is refused before any round with SetupMismatch naming `rules` (recorded and given hashes); a replay with no setup parts is refused too.
+- **every_rule_changes_the_fingerprint**: Changing any one of the 34 fields of CombatRules (each number by one, each chance by one raw unit, the interrupt list by one skill) changes rules_hash.
+- **the_current_rules_are_the_constants**: CombatRules::current() holds RULES_REVISION and the crate's constants (spot checks across fight, skills and tactics).
 - **another_starting_fight_is_caught_at_round_zero**: Verifying from a different starting fight (1 hp less) is a divergence at round 0.
 
 ## `rules` (tests/suite/rules.rs)

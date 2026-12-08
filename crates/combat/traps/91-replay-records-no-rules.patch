@@ -1,0 +1,30 @@
+# Fight replays record and check no setup parts, so a replay made under
+# other rules is not refused (back to before the rules fingerprint).
+# Rule: replay.rs, the replay records and checks the setup part `rules`.
+
+--- a/crates/combat/src/replay.rs
++++ b/crates/combat/src/replay.rs
+@@ -9,7 +9,6 @@
+ //! round that is refused (bad orders, fight over) changes nothing, so it
+ //! replays identically (as the world ignores invalid actions).
+ 
+-use crate::rules::setup_parts;
+ use crate::state::{Fight, Order};
+ use game_core::replay::{self, Replay, ReplayError};
+ 
+@@ -17,13 +16,13 @@ use game_core::replay::{self, Replay, ReplayError};
+ /// `seed` is the game's global seed, written in the replay header for
+ /// reference; the fight itself is determined by `initial`.
+ pub fn record(seed: u64, initial: Fight, rounds: &[Vec<Order>]) -> (Fight, Replay<Order>) {
+-    replay::record_from(seed, &setup_parts(), initial, rounds, tick)
++    replay::record_from(seed, &[], initial, rounds, tick)
+ }
+ 
+ /// Re-play `replay` from `initial`, checking the schema, the rules, the starting state,
+ /// and the checksum after every round. Returns the final fight.
+ pub fn verify(initial: Fight, replay: &Replay<Order>) -> Result<Fight, ReplayError> {
+-    replay::verify_from(initial, replay, &setup_parts(), tick)
++    replay::verify_from(initial, replay, &[], tick)
+ }
+ 
+ /// One round; a refused round changes nothing.

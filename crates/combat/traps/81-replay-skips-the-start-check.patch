@@ -5,8 +5,8 @@
 
 --- a/crates/core/src/replay.rs
 +++ b/crates/core/src/replay.rs
-@@ -127,9 +127,6 @@
-     }
+@@ -245,9 +245,6 @@ fn check_header<S: Canon, A>(replay: &Replay<A>, setup: &[(&str, u64)]) -> Resul
+ fn run<S: Canon, A>(initial: S, replay: &Replay<A>, mut tick: impl FnMut(&mut S, &[A])) -> Result<S, ReplayError> {
      let mut sim = initial;
      let actual = Checksum::of(&sim);
 -    if actual != replay.start {
