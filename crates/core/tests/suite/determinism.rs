@@ -241,20 +241,35 @@ fn setup_parts_are_compared_by_name() {
 
 #[test]
 fn replay_from_a_given_state_is_the_same_replay() {
-    // `record_from`/`verify_from` with the state `Sim::new` would build give
-    // the same replay as `record`/`verify`, except that they record no setup
-    // parts: the same ticks, the same bytes otherwise, the same checks.
+    // `record_from`/`verify_from` with the state and setup parts `Sim::new`
+    // and `Sim::setup_parts` would give produce the very same replay as
+    // `record`/`verify`: the same bytes, the same checks.
     let inp = inputs(200, 6);
-    let (end, mut rep) = replay::record::<ToySim>(SEED, &START, &inp);
-    let (end2, rep2) = replay::record_from(SEED, ToySim::new(SEED, &START), &inp, ToySim::tick);
-    assert!(rep2.setup.is_empty());
-    assert!(!rep.setup.is_empty());
-    rep.setup.clear();
+    let parts = ToySim::setup_parts(&START);
+    let (end, rep) = replay::record::<ToySim>(SEED, &START, &inp);
+    let (end2, rep2) = replay::record_from(SEED, &parts, ToySim::new(SEED, &START), &inp, ToySim::tick);
     assert_eq!((&end2, rep2.to_text()), (&end, rep.to_text()));
-    assert_eq!(replay::verify_from(ToySim::new(SEED, &START), &rep, ToySim::tick).unwrap(), end);
+    assert_eq!(replay::verify_from(ToySim::new(SEED, &START), &rep, &parts, ToySim::tick).unwrap(), end);
     // Another starting state is caught at tick 0, as a wrong seed is.
     let other = ToySim::new(SEED + 1, &START);
-    assert!(matches!(replay::verify_from(other, &rep, ToySim::tick), Err(ReplayError::Divergence { tick: 0, .. })));
+    assert!(matches!(
+        replay::verify_from(other, &rep, &parts, ToySim::tick),
+        Err(ReplayError::Divergence { tick: 0, .. })
+    ));
+    // Other setup parts are refused before running, naming the part.
+    let e = replay::verify_from(ToySim::new(SEED, &START), &rep, &[("start", 1)], ToySim::tick).unwrap_err();
+    assert!(matches!(&e, ReplayError::SetupMismatch { parts } if parts.len() == 1 && parts[0].name == "start"), "{e:?}");
+    // No parts given for a replay that recorded some: refused too.
+    assert!(matches!(
+        replay::verify_from(ToySim::new(SEED, &START), &rep, &[], ToySim::tick),
+        Err(ReplayError::SetupMismatch { .. })
+    ));
+}
+
+#[test]
+#[should_panic(expected = "setup parts: setup part `rules` appears twice")]
+fn record_from_refuses_repeated_part_names() {
+    let _ = replay::record_from(SEED, &[("rules", 1), ("rules", 2)], ToySim::new(SEED, &START), &inputs(1, 1), ToySim::tick);
 }
 
 /// Fixed inputs so the line layout of the replay text is known.

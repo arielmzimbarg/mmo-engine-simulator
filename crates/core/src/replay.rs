@@ -11,9 +11,9 @@
 //! [`record`] and [`verify`] build the initial state with [`Sim::new`].
 //! [`record_from`] and [`verify_from`] do the same from a given initial state
 //! and tick function, for states `Sim::new` cannot build (a fight needs its
-//! fighters); `record`/`verify` are wrappers around them. They record no setup
-//! parts (an empty `setup` line): the initial state is the setup, and its
-//! checksum is checked as `start`.
+//! fighters); `record`/`verify` are wrappers around them. The caller names the
+//! setup fingerprints, for what the ticks depend on besides the state (a
+//! fight's rule constants), and they are recorded and checked the same way.
 //!
 //! Text format (version 4), one item per line, `\n` line endings:
 //!
@@ -144,27 +144,26 @@ impl std::error::Error for ReplayError {}
 
 /// Run a fresh simulation over `inputs` (one action list per tick) and record it.
 pub fn record<S: Sim>(seed: u64, setup: &S::Setup, inputs: &[Vec<S::Action>]) -> (S, Replay<S::Action>) {
-    let setup_parts = S::setup_parts(setup)
-        .into_iter()
-        .map(|(name, hash)| SetupPart { name: name.to_string(), hash })
-        .collect::<Vec<_>>();
-    if let Err(what) = check_part_names(setup_parts.iter().map(|p| p.name.as_str())) {
-        panic!("Sim::setup_parts: {what}");
-    }
-    let (sim, mut replay) = record_from(seed, S::new(seed, setup), inputs, S::tick);
-    replay.setup = setup_parts;
-    (sim, replay)
+    record_from(seed, &S::setup_parts(setup), S::new(seed, setup), inputs, S::tick)
 }
 
 /// [`record`] for a state that `Sim::new` cannot build (e.g. a fight, which
 /// needs its fighters): start from `initial`, advance with `tick`. `seed` is
-/// written in the header for reference; no setup parts are recorded.
+/// written in the header for reference. `setup` names the fingerprints of
+/// whatever the ticks depend on besides the state (data, rules), as
+/// [`Sim::setup_parts`] does; [`verify_from`] checks them. Panics on a bad or
+/// repeated part name.
 pub fn record_from<S: Canon, A: Clone>(
     seed: u64,
+    setup: &[(&str, u64)],
     initial: S,
     inputs: &[Vec<A>],
     mut tick: impl FnMut(&mut S, &[A]),
 ) -> (S, Replay<A>) {
+    if let Err(what) = check_part_names(setup.iter().map(|(n, _)| *n)) {
+        panic!("setup parts: {what}");
+    }
+    let setup = setup.iter().map(|(name, hash)| SetupPart { name: name.to_string(), hash: *hash }).collect();
     let mut sim = initial;
     let start = Checksum::of(&sim);
     let mut ticks = Vec::with_capacity(inputs.len());
@@ -172,7 +171,7 @@ pub fn record_from<S: Canon, A: Clone>(
         tick(&mut sim, actions);
         ticks.push(TickRecord { actions: actions.clone(), checksum: Checksum::of(&sim) });
     }
-    (sim, Replay { seed, schema: schema_hash::<S>(), setup: Vec::new(), start, ticks })
+    (sim, Replay { seed, schema: schema_hash::<S>(), setup, start, ticks })
 }
 
 /// Every name valid (`a-z`, then `a-z`, `0-9` or `_`) and used once.
@@ -210,31 +209,40 @@ fn setup_diff(recorded: &[SetupPart], given: &[(&str, u64)]) -> Vec<SetupDiff> {
 
 /// Re-run a replay from its seed and `setup`, checking the checksum after every
 /// tick. Refuses a `setup` whose fingerprints differ from the recorded ones,
-/// naming the parts that differ. Returns the final state.
+/// naming the parts that differ, before building anything. Returns the final state.
 pub fn verify<S: Sim>(replay: &Replay<S::Action>, setup: &S::Setup) -> Result<S, ReplayError> {
-    let expected = schema_hash::<S>();
-    if replay.schema != expected {
-        return Err(ReplayError::SchemaMismatch { expected, found: replay.schema });
-    }
-    let parts = setup_diff(&replay.setup, &S::setup_parts(setup));
-    if !parts.is_empty() {
-        return Err(ReplayError::SetupMismatch { parts });
-    }
-    verify_from(S::new(replay.seed, setup), replay, S::tick)
+    check_header::<S, _>(replay, &S::setup_parts(setup))?;
+    run(S::new(replay.seed, setup), replay, S::tick)
 }
 
 /// [`verify`] from a given `initial` state (its checksum must be the replay's
-/// `start`), advancing with `tick`. Checks the schema but not setup parts (the
-/// initial state stands for the setup). Returns the final state.
+/// `start`), advancing with `tick`; `setup` as given to [`record_from`].
+/// Returns the final state.
 pub fn verify_from<S: Canon, A>(
     initial: S,
     replay: &Replay<A>,
-    mut tick: impl FnMut(&mut S, &[A]),
+    setup: &[(&str, u64)],
+    tick: impl FnMut(&mut S, &[A]),
 ) -> Result<S, ReplayError> {
+    check_header::<S, _>(replay, setup)?;
+    run(initial, replay, tick)
+}
+
+/// The checks made before running: the state schema, then the setup parts.
+fn check_header<S: Canon, A>(replay: &Replay<A>, setup: &[(&str, u64)]) -> Result<(), ReplayError> {
     let expected = schema_hash::<S>();
     if replay.schema != expected {
         return Err(ReplayError::SchemaMismatch { expected, found: replay.schema });
     }
+    let parts = setup_diff(&replay.setup, setup);
+    if !parts.is_empty() {
+        return Err(ReplayError::SetupMismatch { parts });
+    }
+    Ok(())
+}
+
+/// Run the ticks from `initial`, checking the start and every tick's checksum.
+fn run<S: Canon, A>(initial: S, replay: &Replay<A>, mut tick: impl FnMut(&mut S, &[A])) -> Result<S, ReplayError> {
     let mut sim = initial;
     let actual = Checksum::of(&sim);
     if actual != replay.start {
