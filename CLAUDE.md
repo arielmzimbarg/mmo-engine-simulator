@@ -16,27 +16,37 @@ Fronts depend on `game-core` and `game-contracts`, never on each other, unless t
 owner approves a new edge. The one exception is `game-client`: it is where the
 game is played, so it may depend on every front. No front depends on the client.
 
-## Goal: playable mechanics, not only a core
+## Goal: a provable tower, playable in a web client
 
-We deliver **mechanics a person can play and test end to end**, not engine code
-that only its unit tests exercise. A mechanic (travel, trading, a fight, crafting)
-is done when all of these hold:
+The core we are building (plan, success criteria, sessions and stack in
+`docs/roadmap.md`): a seed generates a tower of floors, puzzles and economy
+rules (crafting, vendors, market), and the engine **proves** it sound:
 
-- **Rules** in its front crate, with the checks of section 5.
-- **Data** for it in `data/sample`, loading through the strict loader.
-- **Playable** through the `game-client` binary on that data: a person can run
-  it, make the choices the mechanic offers, and see what happens.
-- **Testable the same way**: a scripted session (the same commands a player
-  types) runs in the client's tests and ends on a recorded replay that verifies,
-  so the played path itself is covered, not just the library underneath.
+- every puzzle is solvable, and every character build can clear its floor;
+  a floor that fails is rejected;
+- the economy has no money-printing loop, or the prover returns the shortest
+  replay of one.
 
-Prefer a thin mechanic that works end to end over a deep one that can't be played
-yet. When reporting a step, say what a player can do now that they couldn't before.
+Proofs, exploits and played sessions are all replays in the `game_core::replay`
+format, so each can be re-run and verified bit for bit.
+
+Deliver it **playable and testable end to end**, not as engine code that only its
+unit tests exercise: a piece is done when its rules have the checks of section 5,
+the web client can play it, and a scripted session through the client ends on a
+replay that verifies. Every prover gets planted exploits and unsolvable puzzles
+it must catch. Prefer a thin slice that works end to end over a deep one that
+can't be played yet; when reporting a step, say what a player can do now.
+
+Out of scope for now: native, Android and iOS builds; networked multiplayer.
 
 ## Dependencies
 
 Keep them minimal. **Ask the owner before adding any external crate** (including
 dev-dependencies). Internal path dependencies on `game-core`/`game-contracts` are fine.
+
+Approved outside cargo: Node 22 with `@playwright/test` (pinned to the version
+installed on the desktop) for the web client's browser tests only, driving the
+installed Chrome. The game itself never needs Node.
 
 ## 1. Determinism (the simulation must be bit-identical everywhere)
 
