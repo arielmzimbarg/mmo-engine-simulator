@@ -1,4 +1,4 @@
-# Hard also spends turns curing poisoned allies.
+# Hard also spends turns curing burning allies.
 # Rule: only allies losing turns, or silenced casters, are freed.
 
 --- a/crates/combat/src/tactics.rs
@@ -7,8 +7,8 @@
                  (3, [Ailment::Stun, Ailment::Sleep].into_iter().filter(|x| a.has(*x)).collect())
              } else if a.has(Ailment::Silence) && !a.skills.is_empty() {
                  (2, vec![Ailment::Silence])
-+            } else if a.has(Ailment::Poison) {
-+                (1, vec![Ailment::Poison])
++            } else if a.has(Ailment::Burn) {
++                (1, vec![Ailment::Burn])
              } else {
                  (0, Vec::new())
              }

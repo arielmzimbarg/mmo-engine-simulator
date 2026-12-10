@@ -26,7 +26,7 @@
 //! | 8 | pick the **target** | random | weakest | fewest hits | fewest hits, no waking, healers first |
 //! | 9 | **Finish**: a plain attack if it defeats the target | – | – | – | yes |
 //! | 10 | **Interrupt**: silence the target if it is about to cast | – | – | yes | yes |
-//! | 11 | **Ailment** on the target (stun, poison, item) | – | – | yes | yes |
+//! | 11 | **Ailment** on the target (stun, burn, item) | – | – | yes | yes |
 //! | 12 | **PowerStrike** the target | – | – | yes | yes |
 //! | 13 | **Attack** the target | yes | yes | yes | yes |
 //!
@@ -54,7 +54,7 @@
 //! 5. **Free** (Hard). Allies, most urgent first: stunned or asleep (they lose
 //!    turns), then silenced while knowing a skill; ties by roster. The first
 //!    one it can help: `Purify` if ready, else the supportive item curing the
-//!    most of the ailments that made it urgent (at least one). (Poison is not
+//!    most of the ailments that made it urgent (at least one). (Burn is not
 //!    worth a turn: curing it cost more fights than it saved, see below.)
 //! 6. **Lullaby** if ready and sleep can land on at least [`AREA_MIN_TARGETS`]
 //!    opponents.
@@ -80,7 +80,7 @@
 //!     [`INTERRUPT_SKILLS`]. (The prediction makes no predictions of its own.
 //!     `Wild` and `Easy` fighters never cast.)
 //! 11. **Ailment** on the target, the first that applies: `ShieldBash` if ready
-//!     and stun can land; `VenomStrike` if ready and poison can land; the first
+//!     and stun can land; `FlameStrike` if ready and burn can land; the first
 //!     offensive item whose ailment can land.
 //! 12. **PowerStrike** the target if ready.
 //! 13. **Attack** the target.
@@ -91,7 +91,7 @@
 //! (`tactics::difficulty_is_ordered` keeps this true): silencing anyone
 //! who merely *could* cast, or silencing before using area skills, made Hard
 //! easier than Normal (the silences cost attacks and landed on fighters that
-//! were not going to cast); so did spending turns curing poison. Predicting
+//! were not going to cast); so did spending turns curing burn. Predicting
 //! the cast, keeping to high-impact skills and to the chosen target, made both
 //! levels clearly harder, and Hard harder than Normal.
 //!
@@ -293,8 +293,8 @@ impl<'a> Plan<'a> {
         if self.ready(me, Skill::ShieldBash) && can_land(target, Ailment::Stun) {
             return skill(Skill::ShieldBash, at);
         }
-        if self.ready(me, Skill::VenomStrike) && can_land(target, Ailment::Poison) {
-            return skill(Skill::VenomStrike, at);
+        if self.ready(me, Skill::FlameStrike) && can_land(target, Ailment::Burn) {
+            return skill(Skill::FlameStrike, at);
         }
         let bomb =
             me.items.iter().find(|(_, c)| c.effect.inflicts.as_ref().is_some_and(|inf| can_land(target, inf.ailment)));

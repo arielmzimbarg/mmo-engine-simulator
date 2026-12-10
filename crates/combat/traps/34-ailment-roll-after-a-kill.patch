@@ -1,4 +1,4 @@
-# VenomStrike/ShieldBash roll their ailment even when the hit defeated the
+# FlameStrike/ShieldBash roll their ailment even when the hit defeated the
 # target (an extra draw, and an ailment on a fallen fighter).
 # Rule: the ailment is tried only if the target is still active after the hit.
 

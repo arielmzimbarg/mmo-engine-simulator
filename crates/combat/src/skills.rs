@@ -5,14 +5,14 @@
 //! |---|---|---|---|
 //! | `PowerStrike` | one opponent | hit, base damage × [`POWER_STRIKE_MULTIPLIER`] | [`POWER_STRIKE_COOLDOWN`] |
 //! | `Sweep` | every opponent | hit each, base damage ÷ [`SWEEP_DIVISOR`] (at least 1) | [`SWEEP_COOLDOWN`] |
-//! | `VenomStrike` | one opponent | hit, normal damage; then poison¹ | [`VENOM_STRIKE_COOLDOWN`] |
+//! | `FlameStrike` | one opponent | hit, normal damage; then burn¹ | [`FLAME_STRIKE_COOLDOWN`] |
 //! | `ShieldBash` | one opponent | hit, base ÷ [`SHIELD_BASH_DIVISOR`] (min 1), then stun² | [`SHIELD_BASH_COOLDOWN`] |
 //! | `Lullaby` | every opponent | no hit; sleep³ on each | [`LULLABY_COOLDOWN`] |
 //! | `Purify` | one ally | cures all its ailments | [`PURIFY_COOLDOWN`] |
 //! | `Mend` | one ally | heals [`MEND_HEAL_PERCENT`] % of its max hp (at least 1) | [`MEND_COOLDOWN`] |
 //! | `Silence` | one opponent | no hit; silence⁴ (it cannot use skills) | [`SILENCE_COOLDOWN`] |
 //!
-//! ¹ [`venom_strike_poison`], ² [`shield_bash_stun`], ³ [`lullaby_sleep`], ⁴ [`silence_skill`]: the
+//! ¹ [`flame_strike_burn`], ² [`shield_bash_stun`], ³ [`lullaby_sleep`], ⁴ [`silence_skill`]: the
 //! ailment's chance, turns and power. A strike tries its ailment only if the
 //! target survives the hit.
 //!
@@ -34,15 +34,15 @@ pub const SWEEP_DIVISOR: u32 = 2;
 /// Rounds from one `Sweep` to the next. Placeholder value.
 pub const SWEEP_COOLDOWN: u32 = 4;
 
-/// Rounds from one `VenomStrike` to the next. Placeholder value.
-pub const VENOM_STRIKE_COOLDOWN: u32 = 3;
-/// Chance that `VenomStrike` poisons (before resistance). Placeholder value: 0.6.
-pub const VENOM_STRIKE_POISON_CHANCE: Fixed = Fixed::from_raw(6_000);
-/// Turns the `VenomStrike` poison lasts. Placeholder value.
-pub const VENOM_STRIKE_POISON_TURNS: u32 = 3;
-/// Poison per turn from `VenomStrike`: this percentage of the striker's
+/// Rounds from one `FlameStrike` to the next. Placeholder value.
+pub const FLAME_STRIKE_COOLDOWN: u32 = 3;
+/// Chance that `FlameStrike` burns (before resistance). Placeholder value: 0.6.
+pub const FLAME_STRIKE_BURN_CHANCE: Fixed = Fixed::from_raw(6_000);
+/// Turns the `FlameStrike` burn lasts. Placeholder value.
+pub const FLAME_STRIKE_BURN_TURNS: u32 = 3;
+/// Burn per turn from `FlameStrike`: this percentage of the striker's
 /// attack (at least 1). Placeholder value.
-pub const VENOM_STRIKE_POISON_PERCENT: u32 = 25;
+pub const FLAME_STRIKE_BURN_PERCENT: u32 = 25;
 
 /// `ShieldBash` base damage is `base_damage` divided by this (at least 1). Placeholder value.
 pub const SHIELD_BASH_DIVISOR: u32 = 2;
@@ -82,7 +82,7 @@ const _: () = {
     assert!(SHIELD_BASH_DIVISOR >= 1, "SHIELD_BASH_DIVISOR must be >= 1 (divides)");
     assert!(POWER_STRIKE_COOLDOWN >= 1, "cooldowns must be >= 1 (one use per round)");
     assert!(SWEEP_COOLDOWN >= 1, "cooldowns must be >= 1 (one use per round)");
-    assert!(VENOM_STRIKE_COOLDOWN >= 1, "cooldowns must be >= 1 (one use per round)");
+    assert!(FLAME_STRIKE_COOLDOWN >= 1, "cooldowns must be >= 1 (one use per round)");
     assert!(SHIELD_BASH_COOLDOWN >= 1, "cooldowns must be >= 1 (one use per round)");
     assert!(LULLABY_COOLDOWN >= 1, "cooldowns must be >= 1 (one use per round)");
     assert!(PURIFY_COOLDOWN >= 1, "cooldowns must be >= 1 (one use per round)");
@@ -90,10 +90,10 @@ const _: () = {
     assert!(SILENCE_COOLDOWN >= 1, "cooldowns must be >= 1 (one use per round)");
     assert!(SILENCE_CHANCE.raw() >= 0 && SILENCE_CHANCE.raw() <= 10_000, "chance in 0..=1");
     assert!(SILENCE_TURNS >= 1, "an ailment lasts at least 1 turn");
-    assert!(VENOM_STRIKE_POISON_CHANCE.raw() >= 0 && VENOM_STRIKE_POISON_CHANCE.raw() <= 10_000, "chance in 0..=1");
+    assert!(FLAME_STRIKE_BURN_CHANCE.raw() >= 0 && FLAME_STRIKE_BURN_CHANCE.raw() <= 10_000, "chance in 0..=1");
     assert!(SHIELD_BASH_STUN_CHANCE.raw() >= 0 && SHIELD_BASH_STUN_CHANCE.raw() <= 10_000, "chance in 0..=1");
     assert!(LULLABY_SLEEP_CHANCE.raw() >= 0 && LULLABY_SLEEP_CHANCE.raw() <= 10_000, "chance in 0..=1");
-    assert!(VENOM_STRIKE_POISON_TURNS >= 1, "an ailment lasts at least 1 turn");
+    assert!(FLAME_STRIKE_BURN_TURNS >= 1, "an ailment lasts at least 1 turn");
     assert!(SHIELD_BASH_STUN_TURNS >= 1, "an ailment lasts at least 1 turn");
     assert!(LULLABY_SLEEP_TURNS >= 1, "an ailment lasts at least 1 turn");
     assert!(MEND_HEAL_PERCENT >= 1, "MEND_HEAL_PERCENT must be >= 1");
@@ -115,7 +115,7 @@ impl Skill {
     pub const ALL: [Skill; 8] = [
         Skill::PowerStrike,
         Skill::Sweep,
-        Skill::VenomStrike,
+        Skill::FlameStrike,
         Skill::ShieldBash,
         Skill::Lullaby,
         Skill::Purify,
@@ -129,7 +129,7 @@ impl Skill {
         match self {
             Skill::PowerStrike => POWER_STRIKE_COOLDOWN,
             Skill::Sweep => SWEEP_COOLDOWN,
-            Skill::VenomStrike => VENOM_STRIKE_COOLDOWN,
+            Skill::FlameStrike => FLAME_STRIKE_COOLDOWN,
             Skill::ShieldBash => SHIELD_BASH_COOLDOWN,
             Skill::Lullaby => LULLABY_COOLDOWN,
             Skill::Purify => PURIFY_COOLDOWN,
@@ -141,7 +141,7 @@ impl Skill {
     /// Who the skill affects.
     pub fn reach(self) -> Reach {
         match self {
-            Skill::PowerStrike | Skill::VenomStrike | Skill::ShieldBash | Skill::Silence => Reach::OneOpponent,
+            Skill::PowerStrike | Skill::FlameStrike | Skill::ShieldBash | Skill::Silence => Reach::OneOpponent,
             Skill::Sweep | Skill::Lullaby => Reach::AllOpponents,
             Skill::Purify | Skill::Mend => Reach::OneAlly,
         }
@@ -149,7 +149,7 @@ impl Skill {
 
     /// Whether the skill hits (deals damage, with a crit draw) its targets.
     pub fn hits(self) -> bool {
-        matches!(self, Skill::PowerStrike | Skill::Sweep | Skill::VenomStrike | Skill::ShieldBash)
+        matches!(self, Skill::PowerStrike | Skill::Sweep | Skill::FlameStrike | Skill::ShieldBash)
     }
 }
 
@@ -160,21 +160,21 @@ pub fn skill_damage(skill: Skill, attack: u32, defense: u32, crit: bool) -> u32 
     let base = match skill {
         Skill::PowerStrike => base.saturating_mul(POWER_STRIKE_MULTIPLIER),
         Skill::Sweep => (base / SWEEP_DIVISOR).max(1),
-        Skill::VenomStrike => base,
+        Skill::FlameStrike => base,
         Skill::ShieldBash => (base / SHIELD_BASH_DIVISOR).max(1),
         Skill::Lullaby | Skill::Purify | Skill::Mend | Skill::Silence => panic!("{skill:?} does not hit"),
     };
     if crit { base.saturating_mul(2) } else { base }
 }
 
-/// The poison a `VenomStrike` by a fighter with `attack` tries to inflict:
-/// `max(1, attack * VENOM_STRIKE_POISON_PERCENT / 100)` per turn.
-pub fn venom_strike_poison(attack: u32) -> Infliction {
-    let power = (u64::from(attack) * u64::from(VENOM_STRIKE_POISON_PERCENT) / 100).max(1);
+/// The burn a `FlameStrike` by a fighter with `attack` tries to inflict:
+/// `max(1, attack * FLAME_STRIKE_BURN_PERCENT / 100)` per turn.
+pub fn flame_strike_burn(attack: u32) -> Infliction {
+    let power = (u64::from(attack) * u64::from(FLAME_STRIKE_BURN_PERCENT) / 100).max(1);
     Infliction {
-        ailment: Ailment::Poison,
-        chance: VENOM_STRIKE_POISON_CHANCE,
-        turns: VENOM_STRIKE_POISON_TURNS,
+        ailment: Ailment::Burn,
+        chance: FLAME_STRIKE_BURN_CHANCE,
+        turns: FLAME_STRIKE_BURN_TURNS,
         power: u32::try_from(power).unwrap_or(u32::MAX),
     }
 }

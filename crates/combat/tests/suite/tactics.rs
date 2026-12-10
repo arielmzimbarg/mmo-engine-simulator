@@ -69,8 +69,8 @@ fn wild_attacks_a_random_opponent() {
 #[test]
 fn easy_attacks_the_weakest_and_never_uses_skills_or_items() {
     let e = enemy(Tactics::Easy).with_skill(Skill::PowerStrike).with_skill(Skill::Sweep).with_item_effect(
-        kit::poison_bomb().0,
-        kit::poison_bomb().1,
+        kit::pitch_flask().0,
+        kit::pitch_flask().1,
         1,
     );
     // P3 and P4 tie on hp: roster order.
@@ -208,18 +208,18 @@ fn no_tool_no_heal() {
 fn hard_frees_the_most_urgent_ally_it_can_help() {
     let mut sleeper = fighter(6, &stats(100, 1, 0, 1, 0));
     afflict(&mut sleeper, Ailment::Sleep);
-    let mut poisoned = fighter(7, &stats(100, 1, 0, 1, 0));
-    afflict(&mut poisoned, Ailment::Poison);
-    let allies = |e: Fighter| vec![e, poisoned.clone(), sleeper.clone()];
+    let mut burning = fighter(7, &stats(100, 1, 0, 1, 0));
+    afflict(&mut burning, Ailment::Burn);
+    let allies = |e: Fighter| vec![e, burning.clone(), sleeper.clone()];
     // Purify: the sleeper first (it loses turns), although listed last.
     let f = fight(vec![target(1, 100, 0)], allies(enemy(Tactics::Hard).with_skill(Skill::Purify)));
     assert_eq!(f.decide(E), skill(Skill::Purify, Some(A6)));
     // Normal does not free allies.
     let f = fight(vec![target(1, 100, 0)], allies(enemy(Tactics::Normal).with_skill(Skill::Purify)));
     assert_eq!(f.decide(E), attack(P1));
-    // Only an antidote: it cannot wake the sleeper, and poison is not worth
+    // Only an aloe salve: it cannot wake the sleeper, and burn is not worth
     // a turn (see the tactics docs), so it attacks.
-    let (id, e) = kit::antidote();
+    let (id, e) = kit::aloe_salve();
     let f = fight(vec![target(1, 100, 0)], allies(enemy(Tactics::Hard).with_item_effect(id, e, 1)));
     assert_eq!(f.decide(E), attack(P1));
     // Smelling salts: the sleeper.
@@ -380,24 +380,24 @@ fn ailment_skills_and_items_only_where_they_can_land() {
     let (bomb, bomb_effect) = kit::sleep_powder();
     let e = enemy(Tactics::Normal)
         .with_skill(Skill::ShieldBash)
-        .with_skill(Skill::VenomStrike)
+        .with_skill(Skill::FlameStrike)
         .with_skill(Skill::PowerStrike)
         .with_item_effect(bomb, bomb_effect, 1);
     let decide = |t: Fighter| fight(vec![t], vec![e.clone()]).decide(E);
     assert_eq!(decide(target(1, 100, 0)), skill(Skill::ShieldBash, Some(P1)));
     let mut t = target(1, 100, 0);
     afflict(&mut t, Ailment::Stun);
-    assert_eq!(decide(t.clone()), skill(Skill::VenomStrike, Some(P1)), "already stunned");
-    afflict(&mut t, Ailment::Poison);
+    assert_eq!(decide(t.clone()), skill(Skill::FlameStrike, Some(P1)), "already stunned");
+    afflict(&mut t, Ailment::Burn);
     assert_eq!(
         decide(t.clone()),
         Some(Action::UseItem { item: item_id("sleep_powder"), target: Some(P1) }),
-        "stunned and poisoned: the sleep powder"
+        "stunned and burning: the sleep powder"
     );
     let t = t.with_resistance(Ailment::Sleep, Fixed::ONE);
     assert_eq!(decide(t), skill(Skill::PowerStrike, Some(P1)), "nothing can land: PowerStrike");
     let immune = target(1, 100, 0).with_resistance(Ailment::Stun, Fixed::ONE);
-    assert_eq!(decide(immune), skill(Skill::VenomStrike, Some(P1)), "immune to stun");
+    assert_eq!(decide(immune), skill(Skill::FlameStrike, Some(P1)), "immune to stun");
 }
 
 #[test]
@@ -533,7 +533,7 @@ fn player_wins(scenario: u8, t: Tactics) -> u32 {
                 vec![
                     fighter(1, &stats(120, 14, 6, 8, 750)).with_skill(Skill::PowerStrike).with_skill(Skill::Sweep),
                     fighter(3, &stats(80, 8, 3, 9, 500)).with_skill(Skill::Mend).with_skill(Skill::Purify),
-                    fighter(4, &stats(90, 11, 4, 7, 500)).with_skill(Skill::VenomStrike),
+                    fighter(4, &stats(90, 11, 4, 7, 500)).with_skill(Skill::FlameStrike),
                 ],
                 vec![
                     enemy_kit(fighter(101, &stats(70, 12, 4, 10, 1_000))),
@@ -548,7 +548,7 @@ fn player_wins(scenario: u8, t: Tactics) -> u32 {
                 let brute = |f: Fighter| {
                     f.with_tactics(t)
                         .with_skill(Skill::ShieldBash)
-                        .with_skill(Skill::VenomStrike)
+                        .with_skill(Skill::FlameStrike)
                         .with_skill(Skill::Sweep)
                         .with_skill(Skill::PowerStrike)
                 };

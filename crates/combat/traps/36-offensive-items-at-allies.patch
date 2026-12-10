@@ -1,4 +1,4 @@
-# Offensive items are checked against the user's own side (a poison bomb
+# Offensive items are checked against the user's own side (a pitch flask
 # can be thrown at an ally, not at an enemy).
 # Rule: offensive items target opponents, supportive items allies.
 

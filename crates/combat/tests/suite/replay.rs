@@ -143,11 +143,11 @@ fn every_rule_changes_the_fingerprint() {
     each!(
         u32: revision, max_rounds, max_players, max_enemies, guard_divisor, revive_hp, weak_damage_percent,
             resistant_damage_percent, power_strike_multiplier, power_strike_cooldown, sweep_divisor, sweep_cooldown,
-            venom_strike_cooldown, venom_strike_poison_turns, venom_strike_poison_percent, shield_bash_divisor,
+            flame_strike_cooldown, flame_strike_burn_turns, flame_strike_burn_percent, shield_bash_divisor,
             shield_bash_cooldown, shield_bash_stun_turns, lullaby_cooldown, lullaby_sleep_turns, purify_cooldown,
             mend_cooldown, mend_heal_percent, silence_cooldown, silence_turns, flee_level_gap, heal_below_percent,
             panic_below_percent, area_min_targets;
-        fixed: venom_strike_poison_chance, shield_bash_stun_chance, lullaby_sleep_chance, silence_chance
+        fixed: flame_strike_burn_chance, shield_bash_stun_chance, lullaby_sleep_chance, silence_chance
     );
     let mut r = base.clone();
     r.interrupt_skills.pop();

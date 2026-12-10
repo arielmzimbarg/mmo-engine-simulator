@@ -392,8 +392,8 @@ fn a_new_fight_starts_counters_afresh() {
     let mut veteran = first.players[0].clone();
     assert!(veteran.damage_dealt > 0 && veteran.xp_earned > 0);
     veteran.guarding = true;
-    let poison = game_combat::Affliction { turns: 2, power: 3, source: EntityId(101) };
-    veteran.ailments.insert(game_combat::Ailment::Poison, poison);
+    let burn = game_combat::Affliction { turns: 2, power: 3, source: EntityId(101) };
+    veteran.ailments.insert(game_combat::Ailment::Burn, burn);
     veteran.resist.insert(game_combat::Ailment::Sleep, game_core::Fixed::from_raw(2_000));
     let next = Fight::new(vec![veteran.clone()], vec![fighter(102, &stats(5, 1, 0, 1, 0))], rng(5));
     let p = &next.players[0];

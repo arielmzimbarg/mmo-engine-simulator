@@ -15,21 +15,21 @@ use game_combat::{
     LULLABY_SLEEP_CHANCE, LULLABY_SLEEP_TURNS, MAX_ROUNDS, MEND_HEAL_PERCENT, Order, Outcome, PANIC_BELOW_PERCENT,
     POWER_STRIKE_MULTIPLIER, RESISTANT_DAMAGE_PERCENT, REVIVE_HP, Rejection, RoundError, SHIELD_BASH_DIVISOR,
     SHIELD_BASH_STUN_CHANCE, SHIELD_BASH_STUN_TURNS, SILENCE_CHANCE, SILENCE_TURNS, SWEEP_DIVISOR, Side, Skill,
-    TOP_DAMAGE_BONUS_PERCENT, Tactics, VENOM_STRIKE_POISON_CHANCE, VENOM_STRIKE_POISON_PERCENT,
-    VENOM_STRIKE_POISON_TURNS, WEAK_DAMAGE_PERCENT,
+    TOP_DAMAGE_BONUS_PERCENT, Tactics, FLAME_STRIKE_BURN_CHANCE, FLAME_STRIKE_BURN_PERCENT,
+    FLAME_STRIKE_BURN_TURNS, WEAK_DAMAGE_PERCENT,
 };
 use game_contracts::{DropEntry, DropTable, DropTableId, EntityId, ItemId};
 use game_core::{Fixed, Rng, StreamId};
 use std::collections::BTreeMap;
 
-const AILMENTS: [Ailment; 4] = [Ailment::Poison, Ailment::Stun, Ailment::Sleep, Ailment::Silence];
+const AILMENTS: [Ailment; 4] = [Ailment::Burn, Ailment::Stun, Ailment::Sleep, Ailment::Silence];
 
 fn cooldown(skill: Skill) -> u32 {
     use game_combat::*;
     match skill {
         Skill::PowerStrike => POWER_STRIKE_COOLDOWN,
         Skill::Sweep => SWEEP_COOLDOWN,
-        Skill::VenomStrike => VENOM_STRIKE_COOLDOWN,
+        Skill::FlameStrike => FLAME_STRIKE_COOLDOWN,
         Skill::ShieldBash => SHIELD_BASH_COOLDOWN,
         Skill::Lullaby => LULLABY_COOLDOWN,
         Skill::Purify => PURIFY_COOLDOWN,
@@ -297,19 +297,19 @@ impl TeamRef {
 
     fn turn_body(&mut self, me: usize, orders: &[Order]) {
         let id = self.eid(me);
-        // Poison, then stun/sleep.
-        if let Some(&(_, power, src)) = self.all[me].ail.get(&Ailment::Poison) {
+        // Burn, then stun/sleep.
+        if let Some(&(_, power, src)) = self.all[me].ail.get(&Ailment::Burn) {
             let removed = power.min(self.all[me].hp);
             self.all[me].hp -= removed;
             if let Some(s) = self.index(EntityId(src)) {
                 self.all[s].dealt += removed;
             }
-            self.events.push(CombatEvent::PoisonDamage { source: EntityId(src), target: id, amount: power as u32 });
+            self.events.push(CombatEvent::BurnDamage { source: EntityId(src), target: id, amount: power as u32 });
             if self.all[me].hp == 0 {
                 self.events.push(CombatEvent::Defeated { entity: id, by: EntityId(src) });
                 return;
             }
-            self.tick(me, Ailment::Poison);
+            self.tick(me, Ailment::Burn);
         }
         if self.all[me].ail.contains_key(&Ailment::Stun) || self.all[me].ail.contains_key(&Ailment::Sleep) {
             self.events.push(CombatEvent::TurnLost { entity: id });
@@ -378,13 +378,13 @@ impl TeamRef {
                             self.hit(me, t, Scale::Over(SWEEP_DIVISOR as i64));
                         }
                     }
-                    Skill::VenomStrike => {
+                    Skill::FlameStrike => {
                         let t = self.pick_foe(me, target);
                         self.hit(me, t, Scale::Times(1));
                         if self.all[t].active() {
-                            let power = (self.all[me].attack * VENOM_STRIKE_POISON_PERCENT as i64 / 100).max(1);
-                            let (chance, turns) = (VENOM_STRIKE_POISON_CHANCE.raw(), VENOM_STRIKE_POISON_TURNS as i64);
-                            self.try_ail(me, t, Ailment::Poison, chance, turns, power);
+                            let power = (self.all[me].attack * FLAME_STRIKE_BURN_PERCENT as i64 / 100).max(1);
+                            let (chance, turns) = (FLAME_STRIKE_BURN_CHANCE.raw(), FLAME_STRIKE_BURN_TURNS as i64);
+                            self.try_ail(me, t, Ailment::Burn, chance, turns, power);
                         }
                     }
                     Skill::ShieldBash => {
@@ -645,8 +645,8 @@ impl TeamRef {
         if ready(me, Skill::ShieldBash) && x.can_get(Ailment::Stun) {
             return use_skill(Skill::ShieldBash, Some(t));
         }
-        if ready(me, Skill::VenomStrike) && x.can_get(Ailment::Poison) {
-            return use_skill(Skill::VenomStrike, Some(t));
+        if ready(me, Skill::FlameStrike) && x.can_get(Ailment::Burn) {
+            return use_skill(Skill::FlameStrike, Some(t));
         }
         for (id, (e, _)) in &f.items {
             if let Some(inf) = &e.inflicts
@@ -698,7 +698,7 @@ impl TeamRef {
                     return Err(Rejection::SkillNotReady { ready_round });
                 }
                 match skill {
-                    Skill::PowerStrike | Skill::VenomStrike | Skill::ShieldBash | Skill::Silence => {
+                    Skill::PowerStrike | Skill::FlameStrike | Skill::ShieldBash | Skill::Silence => {
                         self.target_ok(*target, other)
                     }
                     Skill::Purify | Skill::Mend => self.target_ok(*target, own),
@@ -861,7 +861,7 @@ fn random_team(g: &mut Rng, first_id: u64, max: u64, side: Side) -> Vec<Fighter>
             if g.below(8) == 0 {
                 let a = AILMENTS[g.below(4) as usize];
                 let source = if g.below(2) == 0 { EntityId(999) } else { EntityId(10) };
-                let power = if a == Ailment::Poison { 1 + g.below(3) as u32 } else { 0 };
+                let power = if a == Ailment::Burn { 1 + g.below(3) as u32 } else { 0 };
                 f.ailments.insert(a, Affliction { turns: 1 + g.below(3) as u32, power, source });
             }
             f
@@ -902,7 +902,7 @@ fn kind(e: &CombatEvent) -> &'static str {
         CombatEvent::AilmentApplied { .. } => "ailment applied",
         CombatEvent::AilmentResisted { .. } => "ailment resisted",
         CombatEvent::AilmentEnded { .. } => "ailment ended",
-        CombatEvent::PoisonDamage { .. } => "poison damage",
+        CombatEvent::BurnDamage { .. } => "burn damage",
         CombatEvent::TurnLost { .. } => "turn lost",
         CombatEvent::Healed { .. } => "healed",
         CombatEvent::SkillBlocked { .. } => "skill blocked",
@@ -998,7 +998,7 @@ fn drawn_team_fights_match_reference() {
     for seed in 0..40u64 {
         let mut g = Rng::from_state(seed);
         let players = vec![
-            fighter(10, &stats(100_000, 1, 0, 3, 0)).with_skill(Skill::Lullaby).with_skill(Skill::VenomStrike),
+            fighter(10, &stats(100_000, 1, 0, 3, 0)).with_skill(Skill::Lullaby).with_skill(Skill::FlameStrike),
             fighter(11, &stats(3, 1, 0, 1, 0)),
         ];
         let enemies = vec![

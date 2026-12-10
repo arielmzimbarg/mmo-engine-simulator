@@ -5,7 +5,7 @@
 //! attack, defend, use an item, flee or use a skill. The caller gives
 //! [`Order`]s for the fighters it controls; the others act by their
 //! [`Tactics`] ([`tactics`]: the enemies' AI, chosen per enemy as a difficulty,
-//! or auto-battle). Skills ([`skills`]) and items can poison, stun, put to
+//! or auto-battle). Skills ([`skills`]) and items can burn, stun, put to
 //! sleep or silence ([`ailments`]), against each fighter's resistances. When the fight ends,
 //! the surviving players share the experience of the defeated enemies ([`xp`];
 //! none on a draw), defeated players are revived or not, as the developer
@@ -40,8 +40,8 @@ pub use skills::{
     POWER_STRIKE_COOLDOWN, POWER_STRIKE_MULTIPLIER, PURIFY_COOLDOWN, Reach, SHIELD_BASH_COOLDOWN,
     SHIELD_BASH_DIVISOR, SHIELD_BASH_STUN_CHANCE, SHIELD_BASH_STUN_TURNS, SILENCE_CHANCE, SILENCE_COOLDOWN,
     SILENCE_TURNS, SWEEP_COOLDOWN, SWEEP_DIVISOR,
-    VENOM_STRIKE_COOLDOWN, VENOM_STRIKE_POISON_CHANCE, VENOM_STRIKE_POISON_PERCENT, VENOM_STRIKE_POISON_TURNS,
-    lullaby_sleep, mend_amount, shield_bash_stun, silence_skill, skill_damage, venom_strike_poison,
+    FLAME_STRIKE_COOLDOWN, FLAME_STRIKE_BURN_CHANCE, FLAME_STRIKE_BURN_PERCENT, FLAME_STRIKE_BURN_TURNS,
+    lullaby_sleep, mend_amount, shield_bash_stun, silence_skill, skill_damage, flame_strike_burn,
 };
 pub use state::{
     Action, Affinity, Affliction, Ailment, AilmentsAfterFight, CombatEvent, Consumable, DefeatedPlayers, Element,

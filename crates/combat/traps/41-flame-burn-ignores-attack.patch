@@ -1,0 +1,14 @@
+# FlameStrike's burn always does 1 per turn, whatever the striker's attack.
+# Rule: burn per turn = max(1, attack * FLAME_STRIKE_BURN_PERCENT / 100).
+
+--- a/crates/combat/src/skills.rs
++++ b/crates/combat/src/skills.rs
+@@ -175,7 +175,7 @@
+         ailment: Ailment::Burn,
+         chance: FLAME_STRIKE_BURN_CHANCE,
+         turns: FLAME_STRIKE_BURN_TURNS,
+-        power: u32::try_from(power).unwrap_or(u32::MAX),
++        power: u32::try_from(power.min(1)).unwrap_or(u32::MAX),
+     }
+ }
+ 

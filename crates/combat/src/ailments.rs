@@ -1,8 +1,8 @@
-//! Ailments: poison, stun, sleep and silence. They are part of the fight
+//! Ailments: burn, stun, sleep and silence. They are part of the fight
 //! state: each fighter's `ailments` holds what it suffers from now (turns
 //! left, power, source) and `resist` its resistances.
 //!
-//! **Inflicting.** Skills (`VenomStrike`, `ShieldBash`, `Lullaby`, `Silence`) and
+//! **Inflicting.** Skills (`FlameStrike`, `ShieldBash`, `Lullaby`, `Silence`) and
 //! offensive items try to inflict an ailment with an [`Infliction`]. One draw
 //! `rng.chance(p)` from the COMBAT stream, always made, with
 //! `p = chance * (1 - resistance)` ([`infliction_chance`]; `Fixed` arithmetic,
@@ -17,11 +17,11 @@
 //! hit (no draw otherwise).
 //!
 //! **Start of the afflicted fighter's turn**, after its guard ends, in order:
-//! 1. **Poison**: it loses `power` hit points (not reduced by defense or guard;
-//!    overkill not counted), emitting `PoisonDamage` (a contract `Damage` from
+//! 1. **Burn**: it loses `power` hit points (not reduced by defense or guard;
+//!    overkill not counted), emitting `BurnDamage` (a contract `Damage` from
 //!    the source). The source's `damage_dealt` grows by the hit points removed.
 //!    If that defeats it: `Defeated` by the source, and the turn is over.
-//!    Otherwise the poison loses one turn.
+//!    Otherwise the burn loses one turn.
 //! 2. **Stun or sleep**: if it has either, it loses the turn (`TurnLost`), and
 //!    each of the two it has loses one turn.
 //! 3. Otherwise it acts.
@@ -38,19 +38,19 @@
 //! An ailment that reaches 0 turns ends (`AilmentEnded`), right after the
 //! event that used its last turn.
 //!
-//! **Waking.** A hit (any `Damage` from an attack or skill, not poison) on a
+//! **Waking.** A hit (any `Damage` from an attack or skill, not burn) on a
 //! sleeping fighter that survives it ends the sleep (`AilmentEnded`).
 //!
 //! **Curing.** `Purify` ends every ailment of its target; a supportive item
 //! ends the ailments in its `cures` the target has. One `AilmentEnded` each,
-//! in ailment order (poison, stun, sleep, silence).
+//! in ailment order (burn, stun, sleep, silence).
 //!
 //! **Lifetime.** By default ailments last only for the fight: when it ends
 //! they are all removed, without events ([`AilmentsAfterFight::Clear`]). A
 //! developer can keep them instead ([`AilmentsAfterFight::Keep`], per fight):
 //! they stay in the final state, and `Fight::new` keeps the ailments fighters
 //! bring, so they carry into the next fight. A carried ailment keeps its
-//! source even if that fighter is not in the new fight (its poison damage is
+//! source even if that fighter is not in the new fight (its burn damage is
 //! then credited to nobody). A defeated or fled fighter keeps its ailments,
 //! with no effect. Orders for a stunned or sleeping fighter are accepted: it
 //! may be woken or cured before its turn; if not, the order is lost with the
@@ -94,20 +94,20 @@ impl Fight {
     pub(crate) fn start_turn(&mut self, side: Side, i: usize) -> bool {
         let fighter = &mut self.team_mut(side)[i];
         let id = fighter.id;
-        if let Some(poison) = fighter.ailments.get(&Ailment::Poison).cloned() {
-            let removed = poison.power.min(fighter.hp);
+        if let Some(burn) = fighter.ailments.get(&Ailment::Burn).cloned() {
+            let removed = burn.power.min(fighter.hp);
             fighter.hp -= removed;
             let defeated = fighter.is_defeated();
-            if let Some((s, j)) = self.locate(poison.source) {
+            if let Some((s, j)) = self.locate(burn.source) {
                 let source = &mut self.team_mut(s)[j];
                 source.damage_dealt = source.damage_dealt.saturating_add(u64::from(removed));
             }
-            self.events.push(CombatEvent::PoisonDamage { source: poison.source, target: id, amount: poison.power });
+            self.events.push(CombatEvent::BurnDamage { source: burn.source, target: id, amount: burn.power });
             if defeated {
-                self.events.push(CombatEvent::Defeated { entity: id, by: poison.source });
+                self.events.push(CombatEvent::Defeated { entity: id, by: burn.source });
                 return false;
             }
-            self.use_turn_of(side, i, Ailment::Poison);
+            self.use_turn_of(side, i, Ailment::Burn);
         }
         let fighter = &self.team(side)[i];
         if fighter.has(Ailment::Stun) || fighter.has(Ailment::Sleep) {

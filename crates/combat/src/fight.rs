@@ -28,7 +28,7 @@
 //!    draw `below(2)`, `0` meaning roster order.)
 //! 3. **Turns.** Each fighter in turn order that is still active takes its
 //!    turn: first its guard (from `Defend`) ends, then its ailments act (see
-//!    [`crate::ailments`]: poison may defeat it, stun or sleep may cost the
+//!    [`crate::ailments`]: burn may defeat it, stun or sleep may cost the
 //!    turn), then it does its action (its order, or what its tactics decide);
 //!    at the end of the turn a silence wears down:
 //!    - `Attack { target }`: hits the target. If the target is `None`, or is no
@@ -113,13 +113,13 @@
 //! **Draw order** per round: the turn-order tie draws, then per turn in turn
 //! order:
 //! - `Attack`, and hitting skills on one opponent: [target pick], crit, then
-//!   for `VenomStrike`/`ShieldBash` the ailment draw if the target is still
+//!   for `FlameStrike`/`ShieldBash` the ailment draw if the target is still
 //!   active; `Silence`: [target pick], ailment draw;
 //! - `Sweep`: one crit per target; `Lullaby`: one ailment draw per target;
 //! - offensive item: [target pick], ailment draw;
 //! - `Flee`: one draw;
 //! - `Defend`, supportive items, `Purify`, `Mend`, lost or blocked turns,
-//!   poison, tactics decisions: none. (A `[target pick]` is only made for
+//!   burn, tactics decisions: none. (A `[target pick]` is only made for
 //!   `target: None` or a target that fell: orders and `Wild` tactics.)
 //!
 //! In a 1-vs-1 fight without orders between `Wild` fighters of equal level
@@ -127,7 +127,7 @@
 //! one tie draw when speeds are equal, then each fighter attacks.
 
 use crate::skills::{
-    Reach, lullaby_sleep, mend_amount, shield_bash_stun, silence_skill, skill_damage, venom_strike_poison,
+    Reach, lullaby_sleep, mend_amount, shield_bash_stun, silence_skill, skill_damage, flame_strike_burn,
 };
 use crate::state::{
     Action, Affinity, Ailment, AilmentsAfterFight, CombatEvent, DefeatedPlayers, Fight, Fighter, Order, Outcome, Side,
@@ -475,7 +475,7 @@ impl Fight {
         self.locate(id).map(|(side, _)| side)
     }
 
-    /// The contract events (`Damage`, `Defeated`, poison as `Damage`); the
+    /// The contract events (`Damage`, `Defeated`, burn as `Damage`); the
     /// others have no contract form.
     pub fn game_events(&self) -> Vec<GameEvent> {
         self.events.iter().filter_map(CombatEvent::to_game_event).collect()
@@ -734,7 +734,7 @@ impl Fight {
                     self.hit(side, i, t, Blow::Skill(skill));
                 }
                 let inflicts = match skill {
-                    Skill::VenomStrike => Some(venom_strike_poison(attack)),
+                    Skill::FlameStrike => Some(flame_strike_burn(attack)),
                     Skill::ShieldBash => Some(shield_bash_stun()),
                     Skill::Silence => Some(silence_skill()),
                     _ => None,

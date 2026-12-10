@@ -5,8 +5,8 @@ use crate::common::{duel, fighter, rng, stats};
 use game_combat::{
     Action, Affliction, Ailment, CombatEvent, Fight, Fighter, MEND_HEAL_PERCENT, Order, Reach, Rejection, RoundError,
     SHIELD_BASH_DIVISOR, SHIELD_BASH_STUN_CHANCE, SHIELD_BASH_STUN_TURNS, Skill, LULLABY_SLEEP_CHANCE,
-    LULLABY_SLEEP_TURNS, VENOM_STRIKE_POISON_CHANCE, VENOM_STRIKE_POISON_PERCENT, VENOM_STRIKE_POISON_TURNS,
-    infliction_chance, mend_amount, skill_damage, venom_strike_poison,
+    LULLABY_SLEEP_TURNS, FLAME_STRIKE_BURN_CHANCE, FLAME_STRIKE_BURN_PERCENT, FLAME_STRIKE_BURN_TURNS,
+    infliction_chance, mend_amount, skill_damage, flame_strike_burn,
 };
 use game_contracts::EntityId;
 use game_core::Fixed;
@@ -55,14 +55,14 @@ fn every_skill_has_a_reach_and_a_cooldown() {
 #[test]
 fn new_skill_damage_and_effects() {
     // base 7
-    assert_eq!(skill_damage(Skill::VenomStrike, 10, 3, false), 7);
-    assert_eq!(skill_damage(Skill::VenomStrike, 10, 3, true), 14);
+    assert_eq!(skill_damage(Skill::FlameStrike, 10, 3, false), 7);
+    assert_eq!(skill_damage(Skill::FlameStrike, 10, 3, true), 14);
     assert_eq!(skill_damage(Skill::ShieldBash, 10, 3, false), (7 / SHIELD_BASH_DIVISOR).max(1));
     assert_eq!(skill_damage(Skill::ShieldBash, 1, 3, false), 1, "never below 1");
-    // poison per turn: a share of the striker's attack, at least 1
-    assert_eq!(venom_strike_poison(40).power, (40 * VENOM_STRIKE_POISON_PERCENT / 100).max(1));
-    assert_eq!(venom_strike_poison(0).power, 1);
-    assert_eq!(venom_strike_poison(u32::MAX).power, (u64::from(u32::MAX) * 25 / 100) as u32, "no overflow");
+    // burn per turn: a share of the striker's attack, at least 1
+    assert_eq!(flame_strike_burn(40).power, (40 * FLAME_STRIKE_BURN_PERCENT / 100).max(1));
+    assert_eq!(flame_strike_burn(0).power, 1);
+    assert_eq!(flame_strike_burn(u32::MAX).power, (u64::from(u32::MAX) * 25 / 100) as u32, "no overflow");
     // mend: a share of the target's max hp, at least 1
     assert_eq!(mend_amount(200), (200 * MEND_HEAL_PERCENT / 100).max(1));
     assert_eq!(mend_amount(1), 1);
@@ -80,7 +80,7 @@ fn skills_that_do_not_hit_have_no_damage() {
 /// has a lot of hp. Q is a second player, for ally skills.
 fn training(s: Skill) -> Fight {
     let mut e = fighter(2, &stats(1_000_000, 0, 0, 1, 0));
-    for a in [Ailment::Poison, Ailment::Stun, Ailment::Sleep] {
+    for a in [Ailment::Burn, Ailment::Stun, Ailment::Sleep] {
         e = e.with_resistance(a, Fixed::ONE);
     }
     let p = fighter(1, &stats(1_000, 1, 0, 9, 0)).with_skill(s);
@@ -151,42 +151,42 @@ fn two_skills_cool_down_independently() {
 // --- Each skill ---------------------------------------------------------------
 
 #[test]
-fn venom_strike_hits_then_may_poison_with_one_more_draw() {
-    let (mut poisoned, mut not) = (0, 0);
+fn flame_strike_hits_then_may_burn_with_one_more_draw() {
+    let (mut burning, mut not) = (0, 0);
     for seed in 0..300 {
-        let p = fighter(1, &stats(100, 8, 0, 9, 0)).with_skill(Skill::VenomStrike);
+        let p = fighter(1, &stats(100, 8, 0, 9, 0)).with_skill(Skill::FlameStrike);
         let mut f = duel(p, fighter(2, &stats(100, 0, 0, 1, 0)), seed);
         let mut expect = f.rng.clone();
         expect.below(10_000); // crit
-        let landed = lands(&mut expect, VENOM_STRIKE_POISON_CHANCE);
-        f.play_round(&[skill(P, Skill::VenomStrike, Some(E))]).unwrap();
-        let turns = VENOM_STRIKE_POISON_TURNS;
+        let landed = lands(&mut expect, FLAME_STRIKE_BURN_CHANCE);
+        f.play_round(&[skill(P, Skill::FlameStrike, Some(E))]).unwrap();
+        let turns = FLAME_STRIKE_BURN_TURNS;
         let roll = if landed {
-            CombatEvent::AilmentApplied { source: P, target: E, ailment: Ailment::Poison, turns }
+            CombatEvent::AilmentApplied { source: P, target: E, ailment: Ailment::Burn, turns }
         } else {
-            CombatEvent::AilmentResisted { source: P, target: E, ailment: Ailment::Poison }
+            CombatEvent::AilmentResisted { source: P, target: E, ailment: Ailment::Burn }
         };
         assert_eq!(
             f.events[..3],
-            [CombatEvent::SkillUsed { user: P, skill: Skill::VenomStrike }, dmg(P, E, 8), roll],
+            [CombatEvent::SkillUsed { user: P, skill: Skill::FlameStrike }, dmg(P, E, 8), roll],
             "seed {seed}"
         );
         if landed {
-            let want = Affliction { turns: VENOM_STRIKE_POISON_TURNS, power: venom_strike_poison(8).power, source: P };
+            let want = Affliction { turns: FLAME_STRIKE_BURN_TURNS, power: flame_strike_burn(8).power, source: P };
             // E already took one tick in its turn.
-            let got = &f.enemies[0].ailments[&Ailment::Poison];
+            let got = &f.enemies[0].ailments[&Ailment::Burn];
             assert_eq!((got.turns + 1, got.power, got.source), (want.turns, want.power, want.source));
-            poisoned += 1;
+            burning += 1;
         } else {
             not += 1;
         }
     }
-    assert!(poisoned > 50 && not > 50, "poisoned {poisoned}, not {not}");
+    assert!(burning > 50 && not > 50, "burning {burning}, not {not}");
 }
 
 #[test]
 fn a_strike_that_kills_makes_no_ailment_roll() {
-    for s in [Skill::VenomStrike, Skill::ShieldBash] {
+    for s in [Skill::FlameStrike, Skill::ShieldBash] {
         for seed in 0..20 {
             let p = fighter(1, &stats(100, 50, 0, 9, 0)).with_skill(s);
             let mut f = duel(p, fighter(2, &stats(1, 0, 0, 1, 0)), seed);
@@ -281,7 +281,7 @@ fn purify_ends_every_ailment_of_an_ally_in_order() {
     let p = fighter(1, &stats(100, 0, 0, 9, 0)).with_skill(Skill::Purify);
     let q = fighter(3, &stats(100, 0, 0, 8, 0));
     let mut f = Fight::new(vec![p, q], vec![fighter(2, &stats(100, 0, 0, 1, 0))], rng(0));
-    for a in [Ailment::Silence, Ailment::Sleep, Ailment::Poison, Ailment::Stun] {
+    for a in [Ailment::Silence, Ailment::Sleep, Ailment::Burn, Ailment::Stun] {
         f.players[1].ailments.insert(a, Affliction { turns: 5, power: 1, source: E });
     }
     f.play_round(&[skill(P, Skill::Purify, Some(Q))]).unwrap();
@@ -289,7 +289,7 @@ fn purify_ends_every_ailment_of_an_ally_in_order() {
         f.events[..5],
         [
             CombatEvent::SkillUsed { user: P, skill: Skill::Purify },
-            CombatEvent::AilmentEnded { entity: Q, ailment: Ailment::Poison },
+            CombatEvent::AilmentEnded { entity: Q, ailment: Ailment::Burn },
             CombatEvent::AilmentEnded { entity: Q, ailment: Ailment::Stun },
             CombatEvent::AilmentEnded { entity: Q, ailment: Ailment::Sleep },
             CombatEvent::AilmentEnded { entity: Q, ailment: Ailment::Silence },
@@ -307,13 +307,13 @@ fn purify_without_a_target_or_on_a_fallen_ally_purifies_the_user() {
     let e = fighter(2, &stats(100, 5, 0, 10, 0));
     for target in [None, Some(Q)] {
         let mut f = Fight::new(vec![p.clone(), q.clone()], vec![e.clone()], rng(0));
-        f.players[0].ailments.insert(Ailment::Poison, Affliction { turns: 5, power: 1, source: E });
+        f.players[0].ailments.insert(Ailment::Burn, Affliction { turns: 5, power: 1, source: E });
         // E (fastest) finishes Q first; then P purifies.
         let orders = [Order::new(E, Action::Attack { target: Some(Q) }), skill(P, Skill::Purify, target)];
         f.play_round(&orders).unwrap();
         assert!(f.players[1].is_defeated());
-        assert!(f.events.contains(&CombatEvent::AilmentEnded { entity: P, ailment: Ailment::Poison }), "{target:?}");
-        assert!(!f.players[0].has(Ailment::Poison));
+        assert!(f.events.contains(&CombatEvent::AilmentEnded { entity: P, ailment: Ailment::Burn }), "{target:?}");
+        assert!(!f.players[0].has(Ailment::Burn));
     }
 }
 

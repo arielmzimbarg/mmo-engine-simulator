@@ -48,8 +48,8 @@ canon_enum! {
         /// Every opponent still in the fight, base damage divided by
         /// [`SWEEP_DIVISOR`](crate::SWEEP_DIVISOR) each.
         Sweep,
-        /// One opponent, normal damage, then a chance to poison it.
-        VenomStrike,
+        /// One opponent, normal damage, then a chance to burn it.
+        FlameStrike,
         /// One opponent, base damage divided by [`SHIELD_BASH_DIVISOR`](crate::SHIELD_BASH_DIVISOR),
         /// then a chance to stun it.
         ShieldBash,
@@ -71,7 +71,7 @@ canon_enum! {
     #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
     pub enum Ailment {
         /// Loses `power` hit points at the start of each of its turns.
-        Poison,
+        Burn,
         /// Loses its turns; hits do not end it.
         Stun,
         /// Loses its turns; any hit wakes it up.
@@ -83,7 +83,7 @@ canon_enum! {
 
 impl Ailment {
     /// Every ailment, in tag order (the order cures and events follow).
-    pub const ALL: [Ailment; 4] = [Ailment::Poison, Ailment::Stun, Ailment::Sleep, Ailment::Silence];
+    pub const ALL: [Ailment; 4] = [Ailment::Burn, Ailment::Stun, Ailment::Sleep, Ailment::Silence];
 }
 
 canon_enum! {
@@ -112,9 +112,9 @@ canon_struct! {
     pub struct Affliction {
         /// The fighter's turns it still lasts (>= 1).
         pub turns: u32,
-        /// Poison: hit points lost per turn. 0 for the other ailments.
+        /// Burn: hit points lost per turn. 0 for the other ailments.
         pub power: u32,
-        /// Who applied it (credited with poison damage and defeats).
+        /// Who applied it (credited with burn damage and defeats).
         pub source: EntityId,
     }
 }
@@ -129,7 +129,7 @@ canon_struct! {
         pub chance: Fixed,
         /// The target's turns it lasts (>= 1).
         pub turns: u32,
-        /// Poison: hit points lost per turn (>= 1). 0 for the other ailments.
+        /// Burn: hit points lost per turn (>= 1). 0 for the other ailments.
         pub power: u32,
     }
 }
@@ -325,7 +325,7 @@ impl Fighter {
     /// Add `qty` units of item `id`, doing `effect` per unit.
     ///
     /// Panics if `qty` is 0; if the effect is both offensive and supportive;
-    /// if an infliction has a chance outside 0..=1, 0 turns, or (poison) 0
+    /// if an infliction has a chance outside 0..=1, 0 turns, or (burn) 0
     /// power; or if the fighter already carries `id` with a different effect.
     pub fn with_item_effect(mut self, id: ItemId, effect: ItemEffect, qty: u32) -> Fighter {
         assert!(qty > 0, "cannot carry 0 `{id}`");
@@ -402,11 +402,11 @@ canon_enum! {
     }
 }
 
-/// Panics unless `inf` is usable: chance in 0..=1, turns >= 1, poison power >= 1.
+/// Panics unless `inf` is usable: chance in 0..=1, turns >= 1, burn power >= 1.
 pub(crate) fn assert_valid_infliction(inf: &Infliction) {
     assert!((Fixed::ZERO..=Fixed::ONE).contains(&inf.chance), "infliction chance must be in 0..=1");
     assert!(inf.turns >= 1, "an ailment lasts at least 1 turn");
-    assert!(inf.ailment != Ailment::Poison || inf.power >= 1, "poison needs power >= 1");
+    assert!(inf.ailment != Ailment::Burn || inf.power >= 1, "burn needs power >= 1");
 }
 
 canon_enum! {
@@ -442,7 +442,7 @@ canon_enum! {
         Clear,
         /// Ailments stay as they are in the final state; fighters carried into
         /// the next fight bring them along (a revived player may still be
-        /// poisoned, asleep...). Ticking them outside combat is up to the caller.
+        /// burning, asleep...). Ticking them outside combat is up to the caller.
         Keep,
     }
 }
@@ -496,7 +496,7 @@ impl Order {
 
 canon_enum! {
     /// Something that happened in a fight. `Damage` and `Defeated` mirror the
-    /// contract [`GameEvent`] (which has no `Canon` impl), and `PoisonDamage`
+    /// contract [`GameEvent`] (which has no `Canon` impl), and `BurnDamage`
     /// becomes a contract `Damage`; the others have no contract counterpart
     /// yet. Convert with [`CombatEvent::to_game_event`].
     /// Append variants only (tags are positions).
@@ -528,9 +528,9 @@ canon_enum! {
         AilmentResisted { source: EntityId, target: EntityId, ailment: Ailment },
         /// `entity` no longer suffers from `ailment` (ran out, cured, or woken by a hit).
         AilmentEnded { entity: EntityId, ailment: Ailment },
-        /// `target` lost `amount` hit points to poison from `source`, at the
+        /// `target` lost `amount` hit points to burn from `source`, at the
         /// start of its turn. A contract `Damage` (not a crit) from `source`.
-        PoisonDamage { source: EntityId, target: EntityId, amount: u32 },
+        BurnDamage { source: EntityId, target: EntityId, amount: u32 },
         /// `entity` lost its turn (stunned or asleep).
         TurnLost { entity: EntityId },
         /// `healer` restored `amount` hit points to `target` with a skill
@@ -547,14 +547,14 @@ canon_enum! {
 
 impl CombatEvent {
     /// The contract event, for events the contracts can express (`Damage`,
-    /// `Defeated`, and `PoisonDamage` as a `Damage`).
+    /// `Defeated`, and `BurnDamage` as a `Damage`).
     pub fn to_game_event(&self) -> Option<GameEvent> {
         match *self {
             CombatEvent::Damage { attacker, target, amount, crit } => {
                 Some(GameEvent::Damage { attacker, target, amount, crit })
             }
             CombatEvent::Defeated { entity, by } => Some(GameEvent::Defeated { entity, by }),
-            CombatEvent::PoisonDamage { source, target, amount } => {
+            CombatEvent::BurnDamage { source, target, amount } => {
                 Some(GameEvent::Damage { attacker: source, target, amount, crit: false })
             }
             CombatEvent::Defended { .. }

@@ -146,20 +146,20 @@ pub mod kit {
         let p = potion();
         (p.id.clone(), ItemEffect::from_item(&p))
     }
-    /// Cures poison, heals nothing.
-    pub fn antidote() -> (ItemId, ItemEffect) {
-        let a = item("antidote", ItemKind::Consumable, 0);
-        (a.id.clone(), ItemEffect::from_item(&a).curing(Ailment::Poison))
+    /// Cures burn, heals nothing.
+    pub fn aloe_salve() -> (ItemId, ItemEffect) {
+        let a = item("aloe_salve", ItemKind::Consumable, 0);
+        (a.id.clone(), ItemEffect::from_item(&a).curing(Ailment::Burn))
     }
     /// Heals 5, cures stun and sleep.
     pub fn smelling_salts() -> (ItemId, ItemEffect) {
         let s = item("smelling_salts", ItemKind::Consumable, 5);
         (s.id.clone(), ItemEffect::from_item(&s).curing(Ailment::Stun).curing(Ailment::Sleep))
     }
-    /// Offensive: 70% to poison for 3 turns, 4 hp a turn.
-    pub fn poison_bomb() -> (ItemId, ItemEffect) {
-        let b = item("poison_bomb", ItemKind::Consumable, 0);
-        let inf = Infliction { ailment: Ailment::Poison, chance: Fixed::from_raw(7_000), turns: 3, power: 4 };
+    /// Offensive: 70% to burn for 3 turns, 4 hp a turn.
+    pub fn pitch_flask() -> (ItemId, ItemEffect) {
+        let b = item("pitch_flask", ItemKind::Consumable, 0);
+        let inf = Infliction { ailment: Ailment::Burn, chance: Fixed::from_raw(7_000), turns: 3, power: 4 };
         (b.id.clone(), ItemEffect::from_item(&b).inflicting(inf))
     }
     /// Offensive: 50% to put to sleep for 2 turns.
@@ -189,9 +189,9 @@ pub mod kit {
     pub fn all() -> Vec<(ItemId, ItemEffect)> {
         vec![
             potion_effect(),
-            antidote(),
+            aloe_salve(),
             smelling_salts(),
-            poison_bomb(),
+            pitch_flask(),
             sleep_powder(),
             stun_grenade(),
             silence_dart(),
@@ -259,7 +259,7 @@ pub fn ailment_fight(seed: u64) -> Fight {
     let players = vec![
         all_items(all_skills(fighter(1, &stats(120, 12, 6, 8, 750)))),
         all_skills(fighter(2, &stats(80, 9, 3, 9, 1_000))).with_resistance(Ailment::Sleep, Fixed::from_raw(5_000)),
-        all_items(fighter(3, &stats(90, 7, 5, 7, 500))).with_resistance(Ailment::Poison, Fixed::ONE),
+        all_items(fighter(3, &stats(90, 7, 5, 7, 500))).with_resistance(Ailment::Burn, Fixed::ONE),
     ];
     let enemies = vec![
         all_skills(fighter(101, &stats(60, 9, 4, 10, 1_000))).with_xp(30),
@@ -279,7 +279,7 @@ pub fn ai_fight(seed: u64) -> Fight {
     let players = vec![
         fighter(1, &stats(140, 14, 6, 8, 750)).with_skill(Skill::PowerStrike).with_skill(Skill::Sweep),
         fighter(2, &stats(90, 7, 3, 9, 500)).with_skill(Skill::Mend).with_skill(Skill::Purify).with_item(&potion(), 2),
-        fighter(3, &stats(100, 11, 4, 7, 500)).with_skill(Skill::VenomStrike).with_skill(Skill::Lullaby),
+        fighter(3, &stats(100, 11, 4, 7, 500)).with_skill(Skill::FlameStrike).with_skill(Skill::Lullaby),
     ];
     let enemies = vec![
         fighter(101, &stats(80, 10, 3, 10, 1_000))

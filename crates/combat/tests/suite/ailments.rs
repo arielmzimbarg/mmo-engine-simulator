@@ -1,4 +1,4 @@
-//! Ailments (poison, stun, sleep), resistances, and items with effects, on
+//! Ailments (burn, stun, sleep), resistances, and items with effects, on
 //! hand-built fights. Players are fast and enemies slow (no speed ties), crit
 //! chance is 0 (the crit draw is still made), and inflictions use chance 1
 //! unless the test is about the chance.
@@ -107,23 +107,23 @@ fn full_resistance_is_immunity_and_still_draws() {
     }
 }
 
-// --- Poison -----------------------------------------------------------------
+// --- Burn -----------------------------------------------------------------
 
 #[test]
-fn poison_hits_at_the_start_of_each_turn_then_runs_out() {
-    let p = with(fighter(1, &stats(100, 0, 0, 9, 0)), sure("poison_bomb", Ailment::Poison, 3, 4), 1);
+fn burn_hits_at_the_start_of_each_turn_then_runs_out() {
+    let p = with(fighter(1, &stats(100, 0, 0, 9, 0)), sure("pitch_flask", Ailment::Burn, 3, 4), 1);
     let mut f = duel(p, fighter(2, &stats(100, 1, 0, 1, 0)), 0);
-    play(&mut f, &[throw(P, "poison_bomb", E)]);
+    play(&mut f, &[throw(P, "pitch_flask", E)]);
     assert_eq!(
         f.events,
         vec![
-            CombatEvent::ItemUsed { user: P, target: E, item: item_id("poison_bomb"), healed: 0 },
-            CombatEvent::AilmentApplied { source: P, target: E, ailment: Ailment::Poison, turns: 3 },
-            CombatEvent::PoisonDamage { source: P, target: E, amount: 4 },
+            CombatEvent::ItemUsed { user: P, target: E, item: item_id("pitch_flask"), healed: 0 },
+            CombatEvent::AilmentApplied { source: P, target: E, ailment: Ailment::Burn, turns: 3 },
+            CombatEvent::BurnDamage { source: P, target: E, amount: 4 },
             dmg(E, P, 1),
         ]
     );
-    assert_eq!(f.enemies[0].ailments[&Ailment::Poison].turns, 2);
+    assert_eq!(f.enemies[0].ailments[&Ailment::Burn].turns, 2);
     let mark = f.events.len();
     play(&mut f, &[]);
     play(&mut f, &[]);
@@ -131,41 +131,41 @@ fn poison_hits_at_the_start_of_each_turn_then_runs_out() {
         since(&f, mark),
         vec![
             dmg(P, E, 1),
-            CombatEvent::PoisonDamage { source: P, target: E, amount: 4 },
+            CombatEvent::BurnDamage { source: P, target: E, amount: 4 },
             dmg(E, P, 1),
             dmg(P, E, 1),
-            CombatEvent::PoisonDamage { source: P, target: E, amount: 4 },
-            CombatEvent::AilmentEnded { entity: E, ailment: Ailment::Poison },
+            CombatEvent::BurnDamage { source: P, target: E, amount: 4 },
+            CombatEvent::AilmentEnded { entity: E, ailment: Ailment::Burn },
             dmg(E, P, 1),
         ]
     );
     let mark = f.events.len();
     play(&mut f, &[]);
-    assert_eq!(since(&f, mark), vec![dmg(P, E, 1), dmg(E, P, 1)], "no poison after it ran out");
+    assert_eq!(since(&f, mark), vec![dmg(P, E, 1), dmg(E, P, 1)], "no burn after it ran out");
     assert_eq!(f.enemies[0].hp, 100 - 3 * 4 - 3);
-    assert_eq!(f.players[0].damage_dealt, 3 * 4 + 3, "poison damage is credited to the thrower");
+    assert_eq!(f.players[0].damage_dealt, 3 * 4 + 3, "burn damage is credited to the thrower");
 }
 
 #[test]
-fn poison_ignores_defense_and_guard() {
-    let p = with(fighter(1, &stats(100, 0, 0, 9, 0)), sure("poison_bomb", Ailment::Poison, 3, 4), 1);
+fn burn_ignores_defense_and_guard() {
+    let p = with(fighter(1, &stats(100, 0, 0, 9, 0)), sure("pitch_flask", Ailment::Burn, 3, 4), 1);
     let mut f = duel(p, fighter(2, &stats(100, 1, 50, 1, 0)), 0);
-    play(&mut f, &[throw(P, "poison_bomb", E), Order::new(E, Action::Defend)]);
+    play(&mut f, &[throw(P, "pitch_flask", E), Order::new(E, Action::Defend)]);
     play(&mut f, &[]);
-    // Round 2: the guard ends at the start of E's turn, but poison comes first anyway.
-    assert!(f.events.contains(&CombatEvent::PoisonDamage { source: P, target: E, amount: 4 }));
+    // Round 2: the guard ends at the start of E's turn, but burn comes first anyway.
+    assert!(f.events.contains(&CombatEvent::BurnDamage { source: P, target: E, amount: 4 }));
     assert_eq!(f.enemies[0].hp, 100 - 4 - 4 - 1, "two full ticks, one hit of 1 through defense 50");
 }
 
 #[test]
-fn poison_can_defeat_and_the_poisoner_gets_the_kill() {
-    let p = with(fighter(1, &stats(100, 0, 0, 9, 0)), sure("poison_bomb", Ailment::Poison, 3, 4), 1);
+fn burn_can_defeat_and_the_igniter_gets_the_kill() {
+    let p = with(fighter(1, &stats(100, 0, 0, 9, 0)), sure("pitch_flask", Ailment::Burn, 3, 4), 1);
     let mut f = duel(p, fighter(2, &stats(3, 50, 0, 1, 0)).with_xp(20), 0);
-    play(&mut f, &[throw(P, "poison_bomb", E)]);
+    play(&mut f, &[throw(P, "pitch_flask", E)]);
     assert_eq!(
         f.events[2..],
         [
-            CombatEvent::PoisonDamage { source: P, target: E, amount: 4 },
+            CombatEvent::BurnDamage { source: P, target: E, amount: 4 },
             CombatEvent::Defeated { entity: E, by: P },
             CombatEvent::XpAwarded { entity: P, xp: 20 },
         ]
@@ -174,7 +174,7 @@ fn poison_can_defeat_and_the_poisoner_gets_the_kill() {
     assert_eq!(f.players[0].hp, 100, "the enemy fell before it could act");
     assert_eq!(f.players[0].damage_dealt, 3, "only the hp actually removed counts");
     assert!(f.enemies[0].ailments.is_empty(), "ailments are cleared when the fight ends");
-    // Contract view: a Damage (from the poisoner, not a crit), then the Defeated.
+    // Contract view: a Damage (from the igniter, not a crit), then the Defeated.
     assert_eq!(
         f.game_events(),
         vec![
@@ -186,19 +186,19 @@ fn poison_can_defeat_and_the_poisoner_gets_the_kill() {
 
 #[test]
 fn reapplying_refreshes_instead_of_stacking() {
-    // P poisons for 3 turns at 4; Q, before E's turn, poisons for 2 at 6:
+    // P burns for 3 turns at 4; Q, before E's turn, burns for 2 at 6:
     // 3 turns (the longer), 6 a turn (the stronger), now from Q.
-    let p = with(fighter(1, &stats(100, 0, 0, 9, 0)), sure("poison_bomb", Ailment::Poison, 3, 4), 1);
-    let q = with(fighter(3, &stats(100, 0, 0, 8, 0)), sure("venom_vial", Ailment::Poison, 2, 6), 1);
+    let p = with(fighter(1, &stats(100, 0, 0, 9, 0)), sure("pitch_flask", Ailment::Burn, 3, 4), 1);
+    let q = with(fighter(3, &stats(100, 0, 0, 8, 0)), sure("tar_flask", Ailment::Burn, 2, 6), 1);
     let mut f = Fight::new(vec![p, q], vec![fighter(2, &stats(100, 1, 0, 1, 0))], rng(0));
-    play(&mut f, &[throw(P, "poison_bomb", E), throw(Q, "venom_vial", E)]);
+    play(&mut f, &[throw(P, "pitch_flask", E), throw(Q, "tar_flask", E)]);
     assert_eq!(
         f.events[1..5],
         [
-            CombatEvent::AilmentApplied { source: P, target: E, ailment: Ailment::Poison, turns: 3 },
-            CombatEvent::ItemUsed { user: Q, target: E, item: item_id("venom_vial"), healed: 0 },
-            CombatEvent::AilmentApplied { source: Q, target: E, ailment: Ailment::Poison, turns: 3 },
-            CombatEvent::PoisonDamage { source: Q, target: E, amount: 6 },
+            CombatEvent::AilmentApplied { source: P, target: E, ailment: Ailment::Burn, turns: 3 },
+            CombatEvent::ItemUsed { user: Q, target: E, item: item_id("tar_flask"), healed: 0 },
+            CombatEvent::AilmentApplied { source: Q, target: E, ailment: Ailment::Burn, turns: 3 },
+            CombatEvent::BurnDamage { source: Q, target: E, amount: 6 },
         ]
     );
     assert_eq!((f.players[0].damage_dealt, f.players[1].damage_dealt), (0, 6));
@@ -272,19 +272,19 @@ fn sleep_runs_out_without_hits() {
 }
 
 #[test]
-fn poison_does_not_wake_a_sleeper() {
-    // Poisoned and asleep: each turn the poison ticks and the turn is lost.
+fn burn_does_not_wake_a_sleeper() {
+    // Burning and asleep: each turn the burn ticks and the turn is lost.
     let p = with(
         with(fighter(1, &stats(100, 0, 0, 9, 0)), sure("sleep_powder", Ailment::Sleep, 3, 0), 1),
-        sure("poison_bomb", Ailment::Poison, 3, 2),
+        sure("pitch_flask", Ailment::Burn, 3, 2),
         1,
     );
     let q = fighter(3, &stats(100, 0, 0, 8, 0));
     let mut f = Fight::new(vec![p, q], vec![fighter(2, &stats(100, 5, 0, 1, 0))], rng(0));
     play(&mut f, &[throw(P, "sleep_powder", E), Order::new(Q, Action::Defend)]);
-    play(&mut f, &[throw(P, "poison_bomb", E), Order::new(Q, Action::Defend)]);
+    play(&mut f, &[throw(P, "pitch_flask", E), Order::new(Q, Action::Defend)]);
     let last: Vec<CombatEvent> = f.events[f.events.len() - 2..].to_vec();
-    assert_eq!(last, vec![CombatEvent::PoisonDamage { source: P, target: E, amount: 2 }, CombatEvent::TurnLost {
+    assert_eq!(last, vec![CombatEvent::BurnDamage { source: P, target: E, amount: 2 }, CombatEvent::TurnLost {
         entity: E
     }]);
     assert!(f.enemies[0].has(Ailment::Sleep), "still asleep");
@@ -350,39 +350,39 @@ fn a_sleeper_woken_before_its_turn_carries_out_its_order() {
 
 #[test]
 fn supportive_items_cure_what_they_cure_and_nothing_else() {
-    // The enemy (faster) poisons Q for 5 turns at 1. Q then uses smelling
-    // salts (stun and sleep only: the poison stays) and an antidote (ends it).
-    let q = with(with(fighter(3, &stats(100, 0, 0, 5, 0)), kit::antidote(), 1), kit::smelling_salts(), 1);
-    let e = with(fighter(2, &stats(100, 1, 0, 10, 0)), sure("poison_bomb", Ailment::Poison, 5, 1), 1);
+    // The enemy (faster) burns Q for 5 turns at 1. Q then uses smelling
+    // salts (stun and sleep only: the burn stays) and an aloe salve (ends it).
+    let q = with(with(fighter(3, &stats(100, 0, 0, 5, 0)), kit::aloe_salve(), 1), kit::smelling_salts(), 1);
+    let e = with(fighter(2, &stats(100, 1, 0, 10, 0)), sure("pitch_flask", Ailment::Burn, 5, 1), 1);
     let mut f = Fight::new(vec![q], vec![e], rng(0));
-    play(&mut f, &[throw(E, "poison_bomb", Q)]); // Q: poison tick (99), attacks
+    play(&mut f, &[throw(E, "pitch_flask", Q)]); // Q: burn tick (99), attacks
     let mark = f.events.len();
     play(&mut f, &[use_on(Q, "smelling_salts", None)]);
-    // E hits (98), poison (97), salts heal 3 (capped at 100), no cure.
+    // E hits (98), burn (97), salts heal 3 (capped at 100), no cure.
     assert_eq!(
         since(&f, mark),
         vec![
             dmg(E, Q, 1),
-            CombatEvent::PoisonDamage { source: E, target: Q, amount: 1 },
+            CombatEvent::BurnDamage { source: E, target: Q, amount: 1 },
             CombatEvent::ItemUsed { user: Q, target: Q, item: item_id("smelling_salts"), healed: 3 },
         ]
     );
-    assert!(f.players[0].has(Ailment::Poison), "salts do not cure poison");
+    assert!(f.players[0].has(Ailment::Burn), "salts do not cure burn");
     let mark = f.events.len();
-    play(&mut f, &[use_on(Q, "antidote", Some(Q))]);
+    play(&mut f, &[use_on(Q, "aloe_salve", Some(Q))]);
     assert_eq!(
         since(&f, mark),
         vec![
             dmg(E, Q, 1),
-            CombatEvent::PoisonDamage { source: E, target: Q, amount: 1 },
-            CombatEvent::ItemUsed { user: Q, target: Q, item: item_id("antidote"), healed: 0 },
-            CombatEvent::AilmentEnded { entity: Q, ailment: Ailment::Poison },
+            CombatEvent::BurnDamage { source: E, target: Q, amount: 1 },
+            CombatEvent::ItemUsed { user: Q, target: Q, item: item_id("aloe_salve"), healed: 0 },
+            CombatEvent::AilmentEnded { entity: Q, ailment: Ailment::Burn },
         ]
     );
-    assert!(!f.players[0].has(Ailment::Poison));
+    assert!(!f.players[0].has(Ailment::Burn));
     let mark = f.events.len();
     play(&mut f, &[Order::new(Q, Action::Defend)]);
-    assert!(!since(&f, mark).iter().any(|e| matches!(e, CombatEvent::PoisonDamage { .. })), "cured");
+    assert!(!since(&f, mark).iter().any(|e| matches!(e, CombatEvent::BurnDamage { .. })), "cured");
 }
 #[test]
 fn an_item_cures_an_ally() {
@@ -408,17 +408,17 @@ fn an_item_cures_an_ally() {
 }
 #[test]
 fn offensive_items_target_opponents_and_supportive_items_allies() {
-    let p = with(with(fighter(1, &stats(100, 0, 0, 9, 0)), kit::poison_bomb(), 2), kit::antidote(), 1);
+    let p = with(with(fighter(1, &stats(100, 0, 0, 9, 0)), kit::pitch_flask(), 2), kit::aloe_salve(), 1);
     let q = fighter(3, &stats(100, 0, 0, 8, 0));
     let mut f = Fight::new(vec![p, q], vec![fighter(2, &stats(100, 0, 0, 1, 0))], rng(0));
     let bad = |f: &Fight, o: Order| f.check(&o);
-    assert_eq!(bad(&f, throw(P, "poison_bomb", Q)), Err(Rejection::WrongSide));
-    assert_eq!(bad(&f, throw(P, "poison_bomb", P)), Err(Rejection::WrongSide));
-    assert_eq!(bad(&f, use_on(P, "antidote", Some(E))), Err(Rejection::WrongSide));
-    assert_eq!(bad(&f, throw(P, "poison_bomb", E)), Ok(()));
-    assert_eq!(bad(&f, use_on(P, "antidote", Some(Q))), Ok(()));
+    assert_eq!(bad(&f, throw(P, "pitch_flask", Q)), Err(Rejection::WrongSide));
+    assert_eq!(bad(&f, throw(P, "pitch_flask", P)), Err(Rejection::WrongSide));
+    assert_eq!(bad(&f, use_on(P, "aloe_salve", Some(E))), Err(Rejection::WrongSide));
+    assert_eq!(bad(&f, throw(P, "pitch_flask", E)), Ok(()));
+    assert_eq!(bad(&f, use_on(P, "aloe_salve", Some(Q))), Ok(()));
     // `None` for an offensive item: the only opponent (no draw needed).
-    play(&mut f, &[use_on(P, "poison_bomb", None)]);
+    play(&mut f, &[use_on(P, "pitch_flask", None)]);
     assert!(matches!(f.events[0], CombatEvent::ItemUsed { target: E, .. }));
 }
 
@@ -426,21 +426,21 @@ fn offensive_items_target_opponents_and_supportive_items_allies() {
 fn an_offensive_item_at_a_fallen_target_picks_another() {
     // P kills enemy 21 first; Q's bomb aimed at it goes to enemy 22 instead.
     let p = fighter(1, &stats(100, 50, 0, 9, 0));
-    let q = with(fighter(3, &stats(100, 0, 0, 8, 0)), sure("poison_bomb", Ailment::Poison, 2, 3), 1);
+    let q = with(fighter(3, &stats(100, 0, 0, 8, 0)), sure("pitch_flask", Ailment::Burn, 2, 3), 1);
     let enemies = vec![fighter(21, &stats(1, 0, 0, 1, 0)), fighter(22, &stats(100, 0, 0, 1, 0))];
     let mut f = Fight::new(vec![p, q], enemies, rng(0));
-    let orders = [Order::new(P, Action::Attack { target: Some(EntityId(21)) }), throw(Q, "poison_bomb", EntityId(21))];
+    let orders = [Order::new(P, Action::Attack { target: Some(EntityId(21)) }), throw(Q, "pitch_flask", EntityId(21))];
     play(&mut f, &orders);
     assert_eq!(
         f.events[2],
-        CombatEvent::ItemUsed { user: Q, target: EntityId(22), item: item_id("poison_bomb"), healed: 0 }
+        CombatEvent::ItemUsed { user: Q, target: EntityId(22), item: item_id("pitch_flask"), healed: 0 }
     );
 }
 
 #[test]
 #[should_panic(expected = "cannot both hinder and help")]
 fn an_item_cannot_both_help_and_hinder() {
-    let (id, effect) = kit::poison_bomb();
+    let (id, effect) = kit::pitch_flask();
     let effect = ItemEffect { heal_hp: 10, ..effect };
     let _ = fighter(1, &stats(10, 1, 0, 1, 0)).with_item_effect(id, effect, 1);
 }
@@ -449,7 +449,7 @@ fn an_item_cannot_both_help_and_hinder() {
 #[should_panic(expected = "chance must be in 0..=1")]
 fn an_infliction_chance_above_one_is_refused() {
     let _ = with(fighter(1, &stats(10, 1, 0, 1, 0)), {
-        let (id, mut e) = kit::poison_bomb();
+        let (id, mut e) = kit::pitch_flask();
         e.inflicts.as_mut().unwrap().chance = fx(10_001);
         (id, e)
     }, 1);
@@ -462,89 +462,89 @@ fn an_ailment_of_zero_turns_is_refused() {
 }
 
 #[test]
-#[should_panic(expected = "poison needs power >= 1")]
-fn poison_without_power_is_refused() {
-    let _ = with(fighter(1, &stats(10, 1, 0, 1, 0)), sure("poison_bomb", Ailment::Poison, 3, 0), 1);
+#[should_panic(expected = "burn needs power >= 1")]
+fn burn_without_power_is_refused() {
+    let _ = with(fighter(1, &stats(10, 1, 0, 1, 0)), sure("pitch_flask", Ailment::Burn, 3, 0), 1);
 }
 
 #[test]
 #[should_panic(expected = "already carried with another effect")]
 fn one_item_id_has_one_effect() {
-    let (id, _) = kit::antidote();
+    let (id, _) = kit::aloe_salve();
     let _ = fighter(1, &stats(10, 1, 0, 1, 0))
-        .with_item_effect(id.clone(), kit::antidote().1, 1)
+        .with_item_effect(id.clone(), kit::aloe_salve().1, 1)
         .with_item_effect(id, kit::smelling_salts().1, 1);
 }
 
 #[test]
 #[should_panic(expected = "resistance must be in 0..=1")]
 fn a_resistance_above_one_is_refused() {
-    let _ = fighter(1, &stats(10, 1, 0, 1, 0)).with_resistance(Ailment::Poison, fx(10_001));
+    let _ = fighter(1, &stats(10, 1, 0, 1, 0)).with_resistance(Ailment::Burn, fx(10_001));
 }
 
 #[test]
 fn resistances_are_kept_and_default_to_zero() {
     let f = fighter(1, &stats(10, 1, 0, 1, 0)).with_resistance(Ailment::Sleep, fx(2_500));
     assert_eq!(f.resistance(Ailment::Sleep), fx(2_500));
-    assert_eq!(f.resistance(Ailment::Poison), Fixed::ZERO);
+    assert_eq!(f.resistance(Ailment::Burn), Fixed::ZERO);
 }
 
 // --- Lifetime ---------------------------------------------------------------
 
 #[test]
 fn ailments_end_with_the_fight_by_default() {
-    // The enemy poisons P for 9 turns, then P wins in the same round: P's
-    // poison is gone afterwards, removed without an event.
-    let e = with(fighter(2, &stats(5, 0, 0, 9, 0)), sure("poison_bomb", Ailment::Poison, 9, 1), 1);
+    // The enemy burns P for 9 turns, then P wins in the same round: P's
+    // burn is gone afterwards, removed without an event.
+    let e = with(fighter(2, &stats(5, 0, 0, 9, 0)), sure("pitch_flask", Ailment::Burn, 9, 1), 1);
     let mut f = duel(fighter(1, &stats(100, 10, 0, 1, 0)), e, 0);
     assert_eq!(f.ailments_after_fight, AilmentsAfterFight::Clear, "the default");
-    play(&mut f, &[throw(E, "poison_bomb", P)]);
+    play(&mut f, &[throw(E, "pitch_flask", P)]);
     assert_eq!(f.outcome, Outcome::Won { side: Side::Players });
-    assert!(f.events.contains(&CombatEvent::PoisonDamage { source: E, target: P, amount: 1 }), "it was poisoned");
+    assert!(f.events.contains(&CombatEvent::BurnDamage { source: E, target: P, amount: 1 }), "it was burning");
     assert!(f.players.iter().chain(&f.enemies).all(|x| x.ailments.is_empty()));
     assert!(!f.events.iter().any(|e| matches!(e, CombatEvent::AilmentEnded { .. })), "cleared silently");
 }
 
 #[test]
 fn keep_leaves_ailments_in_the_final_state() {
-    // The same fight with `Keep`: P is still poisoned (8 turns left) afterwards.
-    let e = with(fighter(2, &stats(5, 0, 0, 9, 0)), sure("poison_bomb", Ailment::Poison, 9, 1), 1);
+    // The same fight with `Keep`: P is still burning (8 turns left) afterwards.
+    let e = with(fighter(2, &stats(5, 0, 0, 9, 0)), sure("pitch_flask", Ailment::Burn, 9, 1), 1);
     let mut f = duel(fighter(1, &stats(100, 10, 0, 1, 0)), e, 0).with_ailments_after_fight(AilmentsAfterFight::Keep);
-    play(&mut f, &[throw(E, "poison_bomb", P)]);
+    play(&mut f, &[throw(E, "pitch_flask", P)]);
     assert!(f.is_over());
-    let poison = &f.players[0].ailments[&Ailment::Poison];
-    assert_eq!((poison.turns, poison.power, poison.source), (8, 1, E));
+    let burn = &f.players[0].ailments[&Ailment::Burn];
+    assert_eq!((burn.turns, burn.power, burn.source), (8, 1, E));
     // The events are the same as with `Clear`: keeping adds nothing.
     let mut g = duel(
         fighter(1, &stats(100, 10, 0, 1, 0)),
-        with(fighter(2, &stats(5, 0, 0, 9, 0)), sure("poison_bomb", Ailment::Poison, 9, 1), 1),
+        with(fighter(2, &stats(5, 0, 0, 9, 0)), sure("pitch_flask", Ailment::Burn, 9, 1), 1),
         0,
     );
-    play(&mut g, &[throw(E, "poison_bomb", P)]);
+    play(&mut g, &[throw(E, "pitch_flask", P)]);
     assert_eq!(f.events, g.events);
 }
 
 #[test]
 fn carried_ailments_act_in_the_next_fight() {
-    // P leaves a `Keep` fight poisoned by enemy 2, then meets enemy 5: the
-    // poison ticks at the start of P's turns, credited to nobody here (its
-    // source is not in this fight), and a poison defeat is "by" that source.
-    let e = with(fighter(2, &stats(5, 0, 0, 9, 0)), sure("poison_bomb", Ailment::Poison, 9, 4), 1);
+    // P leaves a `Keep` fight burning by enemy 2, then meets enemy 5: the
+    // burn ticks at the start of P's turns, credited to nobody here (its
+    // source is not in this fight), and a burn defeat is "by" that source.
+    let e = with(fighter(2, &stats(5, 0, 0, 9, 0)), sure("pitch_flask", Ailment::Burn, 9, 4), 1);
     let first = duel(fighter(1, &stats(100, 10, 0, 1, 0)), e, 0);
     let mut first = first.with_ailments_after_fight(AilmentsAfterFight::Keep);
-    play(&mut first, &[throw(E, "poison_bomb", P)]);
+    play(&mut first, &[throw(E, "pitch_flask", P)]);
     let mut carried = first.players[0].clone();
-    assert!(carried.has(Ailment::Poison));
+    assert!(carried.has(Ailment::Burn));
     carried.hp = 5;
     let mut next = duel(carried, fighter(5, &stats(100, 0, 0, 9, 0)), 1);
-    assert!(next.players[0].has(Ailment::Poison), "Fight::new keeps what fighters bring");
-    // Enemy 5 (faster) hits for 1 (5 -> 4), then P's poison ticks 4: defeated.
+    assert!(next.players[0].has(Ailment::Burn), "Fight::new keeps what fighters bring");
+    // Enemy 5 (faster) hits for 1 (5 -> 4), then P's burn ticks 4: defeated.
     play(&mut next, &[Order::new(P, Action::Defend)]);
     assert_eq!(
         next.events,
         vec![
             dmg(EntityId(5), P, 1),
-            CombatEvent::PoisonDamage { source: E, target: P, amount: 4 },
+            CombatEvent::BurnDamage { source: E, target: P, amount: 4 },
             CombatEvent::Defeated { entity: P, by: E },
         ]
     );
@@ -563,13 +563,13 @@ fn the_ailments_choice_is_made_before_the_end() {
 #[test]
 fn ailment_state_survives_a_snapshot() {
     use game_core::canon::{from_bytes, to_bytes};
-    let p = with(fighter(1, &stats(100, 0, 0, 9, 0)), sure("poison_bomb", Ailment::Poison, 3, 4), 1);
+    let p = with(fighter(1, &stats(100, 0, 0, 9, 0)), sure("pitch_flask", Ailment::Burn, 3, 4), 1);
     let e = fighter(2, &stats(100, 1, 0, 1, 0)).with_resistance(Ailment::Stun, fx(3_000));
     let mut f = duel(p, e, 0);
-    play(&mut f, &[throw(P, "poison_bomb", E)]);
+    play(&mut f, &[throw(P, "pitch_flask", E)]);
     let back: Fight = from_bytes(&to_bytes(&f)).unwrap();
     assert_eq!(back, f);
-    assert_eq!(back.enemies[0].ailments[&Ailment::Poison].power, 4);
+    assert_eq!(back.enemies[0].ailments[&Ailment::Burn].power, 4);
     assert_eq!(back.enemies[0].resistance(Ailment::Stun), fx(3_000));
 }
 
@@ -578,13 +578,13 @@ fn statistics_of_a_partial_resistance() {
     // 60% before resistance 0.25 -> 45%.
     let mut landed = 0;
     for seed in 0..600 {
-        let it = item("venom_vial", ItemKind::Consumable, 0);
-        let inf = Infliction { ailment: Ailment::Poison, chance: fx(6_000), turns: 1, power: 1 };
+        let it = item("tar_flask", ItemKind::Consumable, 0);
+        let inf = Infliction { ailment: Ailment::Burn, chance: fx(6_000), turns: 1, power: 1 };
         let p = fighter(1, &stats(100, 0, 0, 9, 0))
             .with_item_effect(it.id.clone(), ItemEffect::from_item(&it).inflicting(inf), 1);
-        let e = fighter(2, &stats(100, 0, 0, 1, 0)).with_resistance(Ailment::Poison, fx(2_500));
+        let e = fighter(2, &stats(100, 0, 0, 1, 0)).with_resistance(Ailment::Burn, fx(2_500));
         let mut f = duel(p, e, seed);
-        play(&mut f, &[throw(P, "venom_vial", E)]);
+        play(&mut f, &[throw(P, "tar_flask", E)]);
         landed += u32::from(matches!(f.events[1], CombatEvent::AilmentApplied { .. }));
     }
     assert!((230..=310).contains(&landed), "landed {landed}/600 at 45%");
@@ -592,11 +592,11 @@ fn statistics_of_a_partial_resistance() {
 
 #[test]
 fn a_bad_round_with_ailments_changes_nothing() {
-    let p = with(fighter(1, &stats(100, 0, 0, 9, 0)), sure("poison_bomb", Ailment::Poison, 3, 4), 1);
+    let p = with(fighter(1, &stats(100, 0, 0, 9, 0)), sure("pitch_flask", Ailment::Burn, 3, 4), 1);
     let mut f = duel(p, fighter(2, &stats(100, 1, 0, 1, 0)), 0);
-    play(&mut f, &[throw(P, "poison_bomb", E)]);
+    play(&mut f, &[throw(P, "pitch_flask", E)]);
     let before = f.clone();
-    let r = f.play_round(&[Order::new(P, Action::Defend), throw(P, "poison_bomb", E)]);
+    let r = f.play_round(&[Order::new(P, Action::Defend), throw(P, "pitch_flask", E)]);
     assert_eq!(r, Err(RoundError::BadOrder { index: 1, reason: Rejection::DuplicateOrder }));
     assert_eq!(f, before);
 }

@@ -84,35 +84,35 @@ ailments::a_silence_landing_before_the_turn_blocks_the_ordered_skill|The enemy s
 ailments::a_silenced_fighter_cannot_order_skills_but_can_do_the_rest|While silenced: skill orders are refused (Silenced), after UnknownSkill and before SkillNotReady in the check order; Defend and Attack are accepted.
 ailments::a_sleeper_woken_before_its_turn_carries_out_its_order|A sleeping enemy hit earlier in the round wakes up and carries out its order (Defend) on its turn.
 ailments::a_stunned_fighter_loses_its_turns_then_acts_again|Stun for 2 turns: TurnLost in rounds 1 and 2 (then AilmentEnded), the enemy acts again in round 3. Exact events.
-ailments::ailment_state_survives_a_snapshot|A fight with an active poison and a resistance round-trips through the snapshot bytes unchanged.
-ailments::ailments_end_with_the_fight_by_default|Default AilmentsAfterFight::Clear: P poisoned during the fight has no ailment afterwards, removed without an event.
+ailments::ailment_state_survives_a_snapshot|A fight with an active burn and a resistance round-trips through the snapshot bytes unchanged.
+ailments::ailments_end_with_the_fight_by_default|Default AilmentsAfterFight::Clear: P burning during the fight has no ailment afterwards, removed without an event.
 ailments::an_ailment_of_zero_turns_is_refused|An infliction lasting 0 turns is refused (panic).
 ailments::an_echo_herb_ends_a_silence_before_the_turn|An ally's echo herb ends P's silence before P's turn, so P's ordered skill goes through. Exact events.
 ailments::an_infliction_chance_above_one_is_refused|An infliction chance above 1 is refused (panic).
 ailments::an_item_cannot_both_help_and_hinder|An item that both heals and inflicts is refused (panic).
 ailments::an_item_cures_an_ally|Smelling salts on a sleeping ally wake it (AilmentEnded) and it acts in the same round. Exact events.
 ailments::an_offensive_item_at_a_fallen_target_picks_another|A bomb aimed at an enemy killed earlier in the round goes to the other enemy.
-ailments::carried_ailments_act_in_the_next_fight|A poison kept from a Keep fight acts in the next fight: it ticks at the start of P's turn, is credited to nobody (its source is absent), and a poison defeat is 'by' that absent source. Exact events.
+ailments::carried_ailments_act_in_the_next_fight|A burn kept from a Keep fight acts in the next fight: it ticks at the start of P's turn, is credited to nobody (its source is absent), and a burn defeat is 'by' that absent source. Exact events.
 ailments::full_resistance_is_immunity_and_still_draws|Resistance 1: always AilmentResisted, and exactly the documented draws are made (the roll, then the enemy's crit).
 ailments::hits_do_not_end_a_stun|Hitting a stunned enemy does not end the stun: it still loses both turns.
 ailments::infliction_chance_is_chance_times_one_minus_resistance|infliction_chance examples: 0.6 / 0.3 / 0.375, immunity, 4-decimal rounding half away from zero, clamping.
-ailments::keep_leaves_ailments_in_the_final_state|With AilmentsAfterFight::Keep the poison (turns left, power, source) is still on P after the fight; the events are the same as with Clear.
-ailments::offensive_items_target_opponents_and_supportive_items_allies|A bomb at an ally or oneself is WrongSide, an antidote at an enemy is WrongSide; the right sides are accepted; a bomb with no target hits the only enemy.
+ailments::keep_leaves_ailments_in_the_final_state|With AilmentsAfterFight::Keep the burn (turns left, power, source) is still on P after the fight; the events are the same as with Clear.
+ailments::offensive_items_target_opponents_and_supportive_items_allies|A bomb at an ally or oneself is WrongSide, an aloe salve at an enemy is WrongSide; the right sides are accepted; a bomb with no target hits the only enemy.
 ailments::one_item_id_has_one_effect|Carrying the same item id with two different effects is refused (panic).
 ailments::orders_for_a_stunned_fighter_are_accepted_and_lost|An order for a stunned fighter passes check(); the turn is lost and the order (Defend) is not carried out.
-ailments::poison_can_defeat_and_the_poisoner_gets_the_kill|Poison defeats the enemy at the start of its turn: Defeated by the thrower, XP to the thrower, damage credit = hp actually removed, contract events Damage + Defeated.
-ailments::poison_does_not_wake_a_sleeper|A sleeping, poisoned enemy: the poison ticks, the turn is lost, and it stays asleep.
-ailments::poison_hits_at_the_start_of_each_turn_then_runs_out|Poison for 3 turns at 4: PoisonDamage at the start of each of the enemy's turns, AilmentEnded after the third, none after; hp and the thrower's damage credit add up. Exact events.
-ailments::poison_ignores_defense_and_guard|Poison on a defending enemy with defense 50 still removes its full power.
-ailments::poison_without_power_is_refused|A poison with power 0 is refused (panic).
-ailments::reapplying_refreshes_instead_of_stacking|Poison 3 turns at 4, then 2 turns at 6 from another player: 3 turns, 6 per tick, credited to the second player.
+ailments::burn_can_defeat_and_the_igniter_gets_the_kill|Burn defeats the enemy at the start of its turn: Defeated by the thrower, XP to the thrower, damage credit = hp actually removed, contract events Damage + Defeated.
+ailments::burn_does_not_wake_a_sleeper|A sleeping, burning enemy: the burn ticks, the turn is lost, and it stays asleep.
+ailments::burn_hits_at_the_start_of_each_turn_then_runs_out|Burn for 3 turns at 4: BurnDamage at the start of each of the enemy's turns, AilmentEnded after the third, none after; hp and the thrower's damage credit add up. Exact events.
+ailments::burn_ignores_defense_and_guard|Burn on a defending enemy with defense 50 still removes its full power.
+ailments::burn_without_power_is_refused|A burn with power 0 is refused (panic).
+ailments::reapplying_refreshes_instead_of_stacking|Burn 3 turns at 4, then 2 turns at 6 from another player: 3 turns, 6 per tick, credited to the second player.
 ailments::resistances_are_kept_and_default_to_zero|with_resistance stores the value; an ailment without one has resistance 0.
 ailments::silence_covers_the_next_turns_and_ends_after_the_last|A 2-turn silence applied before P's turn covers rounds 1 and 2 and ends (AilmentEnded) right after P's round-2 turn; applied after P's turn it covers rounds 2 and 3.
 ailments::sleep_lasts_until_a_hit_wakes_the_sleeper|Sleep for 3 turns: two lost turns, then a hit wakes the enemy (AilmentEnded right after the Damage) and it strikes back in the same round.
 ailments::sleep_runs_out_without_hits|Sleep for 2 turns without hits: two lost turns, AilmentEnded, then the enemy acts again.
 ailments::statistics_of_a_partial_resistance|60% chance against resistance 0.25 lands about 45% of the time over 600 seeds.
 ailments::stunned_and_asleep_both_wear_down_on_one_lost_turn|Stunned (1 turn) and asleep (1 turn): one TurnLost, then both ailments end, stun first.
-ailments::supportive_items_cure_what_they_cure_and_nothing_else|Smelling salts heal (capped) but leave a poison; an antidote ends it and the ticks stop. Exact events.
+ailments::supportive_items_cure_what_they_cure_and_nothing_else|Smelling salts heal (capped) but leave a burn; an aloe salve ends it and the ticks stop. Exact events.
 ailments::the_ailments_choice_is_made_before_the_end|with_ailments_after_fight on a finished fight panics.
 ailments::the_roll_is_one_draw_against_the_resisted_chance|Over 400 seeds: a 100% sleep powder against resistance 0.5 lands exactly when below(10000) < 5000; about half land.
 determinism::different_seeds_give_different_fights|20 seeds give more than 15 distinct results, for 1v1 fights and for 3v5 fights played with the same orders.
@@ -164,13 +164,13 @@ rules::faster_fighter_acts_first_whatever_the_side|The faster fighter opens ever
 rules::hp_tracks_damage_until_defeat|hp after every round; the winner after round 4; play_round after the end returns FightOver and changes nothing.
 rules::small_fights_always_end_in_exactly_one_defeat|500 random 1v1 fights end with exactly one Defeated, as the last event, and a standing winner.
 rules::speed_tie_is_one_draw_below_2|a_acts_first on a speed tie is exactly one below(2) draw, about 50/50.
-skills::a_strike_that_kills_makes_no_ailment_roll|VenomStrike and ShieldBash that defeat the target make no ailment draw (only the crit draw) and no ailment event.
+skills::a_strike_that_kills_makes_no_ailment_roll|FlameStrike and ShieldBash that defeat the target make no ailment draw (only the crit draw) and no ailment event.
 skills::every_skill_has_a_reach_and_a_cooldown|The skill table: 8 skills, each one's reach, which ones hit, every cooldown >= 1.
 skills::every_skill_is_refused_until_its_cooldown_is_over_and_accepted_that_round|For EVERY skill: used in round 1; refused with SkillNotReady{1 + cooldown} in every round before that (check() and play_round, nothing changes); accepted in round 1 + cooldown, which sets the next ready round.
 skills::lullaby_rolls_once_per_opponent_in_roster_order_and_deals_no_damage|Lullaby on 3 enemies (one immune): one roll each in roster order matching the documented draws, no damage, exactly the sleepers lose their turns.
 skills::mend_heals_a_share_of_max_hp_capped|Mend heals mend_amount(max hp) of the ally (Healed event); on itself at 95/100 it restores only 5.
-skills::new_skill_damage_and_effects|VenomStrike and ShieldBash damage (with crit, minimum 1); VenomStrike poison power from attack (minimum 1, no overflow); mend_amount.
-skills::purify_ends_every_ailment_of_an_ally_in_order|Purify on an ally with all four ailments: four AilmentEnded in ailment order (poison, stun, sleep, silence); the ally then acts in the same round.
+skills::new_skill_damage_and_effects|FlameStrike and ShieldBash damage (with crit, minimum 1); FlameStrike burn power from attack (minimum 1, no overflow); mend_amount.
+skills::purify_ends_every_ailment_of_an_ally_in_order|Purify on an ally with all four ailments: four AilmentEnded in ailment order (burn, stun, sleep, silence); the ally then acts in the same round.
 skills::purify_without_a_target_or_on_a_fallen_ally_purifies_the_user|Purify with no target, or aimed at an ally who fell earlier in the round, cures the user itself.
 skills::shield_bash_hits_softer_then_may_stun|Over 300 seeds: ShieldBash damage is base / SHIELD_BASH_DIVISOR; the stun lands exactly per the documented draw; a stunned enemy loses its turn, otherwise it strikes back.
 skills::skill_targets_must_be_on_the_right_side|For every skill: the right target side is accepted; the wrong side is WrongSide (SkillTakesNoTarget for area skills); an unknown id is UnknownTarget.
@@ -178,7 +178,7 @@ skills::skills_that_do_not_hit_have_no_damage|skill_damage for a skill that does
 skills::the_cooldown_boundary_through_check|For EVERY skill and several rounds: ready round = next round is accepted, ready round = the round after is refused with that round, never used is accepted.
 skills::the_silence_skill_rolls_once_and_deals_no_damage|Over 300 seeds: the Silence skill makes exactly one roll (SILENCE_CHANCE) matching the documented draw, deals no damage; both outcomes occur.
 skills::two_skills_cool_down_independently|Using PowerStrike does not put Mend on cooldown.
-skills::venom_strike_hits_then_may_poison_with_one_more_draw|Over 300 seeds: VenomStrike deals normal damage, then poisons exactly per the documented draw (turns, power from attack, source); both outcomes occur.
+skills::flame_strike_hits_then_may_burn_with_one_more_draw|Over 300 seeds: FlameStrike deals normal damage, then burns exactly per the documented draw (turns, power from attack, source); both outcomes occur.
 streams::a_chain_of_fights_is_deterministic_and_reaches_the_same_place|Five fights in a row on one game: same seed, same fights and same final Streams; another seed, other fights.
 streams::continuing_is_not_replaying|A fresh COMBAT stream replays the first fight exactly; the continued stream gives a different second fight.
 streams::handing_back_a_running_fight_is_refused|return_stream before the fight is over panics.
@@ -191,7 +191,7 @@ streams::two_fights_in_a_row_continue_the_same_stream|THE continuity test: after
 tactics::a_crit_on_a_weakness_makes_a_normal_enemy_panic_and_flee|In a fight: a fire crit on a fire-weak Normal enemy leaves it at 25% and jolted; on its turn it flees.
 tactics::a_defending_opponent_is_less_attractive|A one-hit opponent becomes a two-hit one while it defends, so Normal prefers an opponent taking more damage.
 tactics::a_silenced_ally_without_skills_needs_no_help|Hard does not Purify a silenced ally that knows no skills; it does if the ally knows one.
-tactics::ailment_skills_and_items_only_where_they_can_land|The ailment rule (rule 11), in its order: ShieldBash if stun can land; VenomStrike if the target is already stunned or immune to stun; the sleep powder if stunned and poisoned; PowerStrike when nothing can land.
+tactics::ailment_skills_and_items_only_where_they_can_land|The ailment rule (rule 11), in its order: ShieldBash if stun can land; FlameStrike if the target is already stunned or immune to stun; the sleep powder if stunned and burning; PowerStrike when nothing can land.
 tactics::an_outleveled_enemy_flees_at_once_and_gives_no_xp|A level-1 enemy against a level-20 hero tries to flee on its first turn, every seed; when it escapes: Fled{Enemies}, 0 XP.
 tactics::brace_when_one_more_such_blow_would_defeat_it|Normal defends when jolted >= hp (not when jolted < hp); Hard defends even when low (it never panics); Easy never braces.
 tactics::decide_between_rounds_looks_at_the_next_round|Regression for a bug found while writing these tests: between rounds, decide() judges the next round. A PowerStrike coming off cooldown is predicted exactly in the round it becomes usable, and that is what the enemy then does.
@@ -200,7 +200,7 @@ tactics::easy_attacks_the_weakest_and_never_uses_skills_or_items|Easy attacks th
 tactics::every_level_retreats_from_opponents_far_above_it|Every level flees when the strongest active opponent is FLEE_LEVEL_GAP levels above, not one level short, and not because of a defeated strong opponent.
 tactics::hard_does_not_wake_sleepers_unless_it_can_finish_them|Hard targets an awake opponent over a sleeper it would only wake; Normal takes the sleeper (fewest hits); a sleeper one hit defeats is fine for Hard.
 tactics::hard_finishes_with_a_plain_attack|Hard attacks plainly when that defeats the target (keeping PowerStrike); Normal uses PowerStrike.
-tactics::hard_frees_the_most_urgent_ally_it_can_help|Hard Purifies the sleeping ally before the poisoned one; Normal frees nobody; with only an antidote Hard attacks (poison is not worth a turn); with smelling salts it wakes the sleeper.
+tactics::hard_frees_the_most_urgent_ally_it_can_help|Hard Purifies the sleeping ally before the burning one; Normal frees nobody; with only an aloe salve Hard attacks (burn is not worth a turn); with smelling salts it wakes the sleeper.
 tactics::hard_hunts_healers_first|With equal hits, Hard targets the opponent that knows Mend/Purify, Normal the roster order; a healer needing more hits is not preferred.
 tactics::hard_hunts_the_healer_and_silences_it_before_it_heals|Hard targets the healer (equal hits) and, since it is about to mend an ally, silences it; Normal attacks roster-first.
 tactics::heal_the_lowest_ally_at_or_below_the_threshold|Mend on an ally exactly at HEAL_BELOW_PERCENT, not at one point above; the ally with the lowest hp share among two; itself when it is the low one.
@@ -280,7 +280,7 @@ EOF
 MODULES=$(cat <<'EOF'
 actions|The five actions (attack, defend, use an item, flee, use a skill) and order checking, one rule at a time on hand-built fights with exact expected events.
 affinity|Elements and affinities (weak / resistant damage, when it applies), jolts (what a crit or weakness hit leaves behind) and levels.
-ailments|Poison, stun, sleep and silence: chances and resistances, timing within turns, waking, curing, items with effects, and their lifetime (cleared, or kept across fights).
+ailments|Burn, stun, sleep and silence: chances and resistances, timing within turns, waking, curing, items with effects, and their lifetime (cleared, or kept across fights).
 loot|Drops: every defeated enemy rolls its drop table on the LOOT stream when the fight is handed back, in defeat order; fled and standing enemies drop nothing; the roll is the contract's (game_items::roll_drops, draw for draw).
 determinism|Same seed same fight; snapshots resume identically; pinned golden fights whose outcome, rounds and events must not change without a deliberate rule or layout change.
 reference|The first version's 1v1 rules, written plainly and independently: Wild fighters without orders must still play exactly like them (same events, same draws).

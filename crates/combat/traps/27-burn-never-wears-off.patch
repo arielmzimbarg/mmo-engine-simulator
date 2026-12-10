@@ -1,0 +1,13 @@
+# Burn never loses a turn: it lasts for the rest of the fight.
+# Rule: after each tick the burn loses one turn; at 0 it ends.
+
+--- a/crates/combat/src/ailments.rs
++++ b/crates/combat/src/ailments.rs
+@@ -107,7 +107,6 @@
+                 self.events.push(CombatEvent::Defeated { entity: id, by: burn.source });
+                 return false;
+             }
+-            self.use_turn_of(side, i, Ailment::Burn);
+         }
+         let fighter = &self.team(side)[i];
+         if fighter.has(Ailment::Stun) || fighter.has(Ailment::Sleep) {

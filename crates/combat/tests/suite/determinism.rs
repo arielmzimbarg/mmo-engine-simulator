@@ -147,7 +147,7 @@ fn golden_checksum_team_fight() {
             CombatEvent::AilmentApplied { .. }
             | CombatEvent::AilmentResisted { .. }
             | CombatEvent::AilmentEnded { .. }
-            | CombatEvent::PoisonDamage { .. }
+            | CombatEvent::BurnDamage { .. }
             | CombatEvent::TurnLost { .. }
             | CombatEvent::Healed { .. }
             | CombatEvent::SkillBlocked { .. }
@@ -166,7 +166,7 @@ fn golden_checksum_team_fight() {
 #[test]
 fn golden_schema() {
     // Pinned: the state layout. A change here invalidates old snapshots.
-    assert_eq!(format!("{:016x}", schema_hash::<Fight>()), "6f11648ce2a8aadf");
+    assert_eq!(format!("{:016x}", schema_hash::<Fight>()), "56b5e283f4ce0a75");
 }
 
 
@@ -214,7 +214,7 @@ fn golden_checksum_ailment_fight() {
     assert_eq!(kinds.len(), 13);
     assert!(!f.events.iter().any(|e| matches!(e, CombatEvent::Revived { .. })));
     let got = (f.outcome.clone(), f.round, f.events.len(), Checksum::of(&f).to_string());
-    assert_eq!(got, (Outcome::Fled { side: Side::Enemies }, 36, 178, "86953b8a9c8bc173".to_string()));
+    assert_eq!(got, (Outcome::Fled { side: Side::Enemies }, 36, 178, "60f2c24d44c9fe2d".to_string()));
     // The enemies fled after losses: the survivors share the xp of those that fell.
     let pool: u64 = f.enemies.iter().filter(|e| e.is_defeated()).map(|e| u64::from(e.xp)).sum();
     assert!(pool > 0);

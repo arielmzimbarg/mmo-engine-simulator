@@ -1,0 +1,15 @@
+# Burn is reduced by the target's defense (the event still says the full
+# power).
+# Rule: burn is not reduced by defense or guard.
+
+--- a/crates/combat/src/ailments.rs
++++ b/crates/combat/src/ailments.rs
+@@ -95,7 +95,7 @@
+         let fighter = &mut self.team_mut(side)[i];
+         let id = fighter.id;
+         if let Some(burn) = fighter.ailments.get(&Ailment::Burn).cloned() {
+-            let removed = burn.power.min(fighter.hp);
++            let removed = burn.power.saturating_sub(fighter.stats.defense).max(1).min(fighter.hp);
+             fighter.hp -= removed;
+             let defeated = fighter.is_defeated();
+             if let Some((s, j)) = self.locate(burn.source) {
