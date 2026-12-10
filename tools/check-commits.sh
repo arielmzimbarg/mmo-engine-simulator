@@ -9,7 +9,8 @@
 #     and `data/`, and changes the `CONTRACTS_VERSION` line in
 #     `crates/contracts/src/lib.rs`. Any commit that touches contract paths
 #     must be a contract commit, so contract changes never ride along with code.
-# And, at <head>: no front crate depends on another front crate.
+# And, at <head>: no front crate depends on another front crate, except that
+# game-client (where the game is played) may depend on every other front.
 #
 # Usage: bash tools/check-commits.sh [base] [head]
 # Exit code 0 if everything passes.
@@ -61,9 +62,11 @@ for c in $(git rev-list --reverse "$base..$head"); do
 done
 echo "commits checked: $n ($base..$head), failing: $bad"
 
-# Crate boundaries at <head>: a front's manifest names no other front.
+# Crate boundaries at <head>: a front's manifest names no other front
+# (client excepted, above).
 edges=0
 for fr in $FRONTS; do
+  [ "$fr" = client ] && continue   # the client wires the fronts together
   manifest=$(git show "$head:crates/$fr/Cargo.toml" 2>/dev/null) || continue
   for other in $FRONTS; do
     [ "$other" = "$fr" ] && continue

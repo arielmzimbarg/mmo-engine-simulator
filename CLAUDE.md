@@ -10,10 +10,28 @@ Turn-based RPG with a player-driven economy. Rust cargo workspace.
 | `game-combat` | `crates/combat` | front 2: combat |
 | `game-items` | `crates/items` | front 3: items and crafting |
 | `game-content` | `crates/content` | front 4: content generation |
-| `game-client` | `crates/client` | front 5: client and social |
+| `game-client` | `crates/client` | front 5: client and social; wires the fronts into the playable game |
 
 Fronts depend on `game-core` and `game-contracts`, never on each other, unless the
-owner approves a new edge.
+owner approves a new edge. The one exception is `game-client`: it is where the
+game is played, so it may depend on every front. No front depends on the client.
+
+## Goal: playable mechanics, not only a core
+
+We deliver **mechanics a person can play and test end to end**, not engine code
+that only its unit tests exercise. A mechanic (travel, trading, a fight, crafting)
+is done when all of these hold:
+
+- **Rules** in its front crate, with the checks of section 5.
+- **Data** for it in `data/sample`, loading through the strict loader.
+- **Playable** through the `game-client` binary on that data: a person can run
+  it, make the choices the mechanic offers, and see what happens.
+- **Testable the same way**: a scripted session (the same commands a player
+  types) runs in the client's tests and ends on a recorded replay that verifies,
+  so the played path itself is covered, not just the library underneath.
+
+Prefer a thin mechanic that works end to end over a deep one that can't be played
+yet. When reporting a step, say what a player can do now that they couldn't before.
 
 ## Dependencies
 
@@ -92,7 +110,8 @@ All work happens on `main`, in one checkout. The crates stay separate: that is
 what keeps each part reviewable and testable on its own.
 
 - **Crate boundaries hold.** A front depends only on `game-core` and
-  `game-contracts`, never on another front (table above). Shared logic goes in
+  `game-contracts`, never on another front; only `game-client` may depend on
+  the fronts (table above). Shared logic goes in
   `game-core`; shared data types go in `game-contracts`.
 - **One crate's work per commit.** A commit touches at most one front crate
   (`crates/<front>/`). A change to `game-core` or `tools/` that a front needs
