@@ -334,7 +334,7 @@ fn replay_text_errors_carry_line_numbers() {
         (with(8, "  Shock{n=01}"), 8, "col 11: `01` is not canonical; write `1`"),
         (with(8, "  Shock {n=1}"), 8, "col 8"),
         (with(8, "  Shock{n=1 }"), 8, "col 12"),
-        (with(8, "  Explode"), 8, "unknown ToyAction variant `Explode` (expected one of: Transfer, Shock)"),
+        (with(8, "  Teleport"), 8, "unknown ToyAction variant `Teleport` (expected one of: Transfer, Shock)"),
         (with(8, "  Transfer{from=1 amount=500 to=2}"), 8, "expected `to=`"),
         (with(8, "  Transfer{from=1 to=2 amount=5.00}"), 8, "whole cents"),
         (with(11, "Shock{n=2}"), 11, "expected `tick 4"),
