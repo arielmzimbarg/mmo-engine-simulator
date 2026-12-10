@@ -1,0 +1,13 @@
+diff --git a/crates/items/src/inventory.rs b/crates/items/src/inventory.rs
+index e5561a8..858b28c 100644
+--- a/crates/items/src/inventory.rs
++++ b/crates/items/src/inventory.rs
+@@ -167,7 +167,7 @@ impl Inventory {
+ 
+         let mut left = qty;
+         for s in self.slots.iter_mut().flatten().filter(|s| s.item == *item) {
+-            let take = left.min(stack_max.saturating_sub(s.qty));
++            let take = left;
+             s.qty += take;
+             left -= take;
+         }

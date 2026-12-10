@@ -1,0 +1,13 @@
+diff --git a/crates/combat/src/fight.rs b/crates/combat/src/fight.rs
+index b146031..30f49a6 100644
+--- a/crates/combat/src/fight.rs
++++ b/crates/combat/src/fight.rs
+@@ -37,7 +37,7 @@ pub fn base_damage(attack: u32, defense: u32) -> u32 {
+ /// Damage of one attack: base damage, doubled on a crit.
+ pub fn attack_damage(attack: u32, defense: u32, crit: bool) -> u32 {
+     let base = base_damage(attack, defense);
+-    if crit { base.saturating_mul(2) } else { base }
++    if crit { base.saturating_add(1) } else { base }
+ }
+ 
+ /// Which side acts first this round. Draws from `rng` only on a speed tie.

@@ -1,0 +1,14 @@
+diff --git a/crates/content/src/regions.rs b/crates/content/src/regions.rs
+index 8b6e00c..0b97637 100644
+--- a/crates/content/src/regions.rs
++++ b/crates/content/src/regions.rs
+@@ -50,9 +50,6 @@ pub fn regions(rng: &mut Rng, params: &Params) -> Vec<Region> {
+                 if a == i {
+                     links.push(RegionLink { to: region_id(b), travel_ticks });
+                 }
+-                if b == i {
+-                    links.push(RegionLink { to: region_id(a), travel_ticks });
+-                }
+             }
+             links.sort_by(|x, y| x.to.cmp(&y.to));
+             Region {

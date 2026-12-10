@@ -1,0 +1,13 @@
+diff --git a/crates/world/src/travel.rs b/crates/world/src/travel.rs
+index ab5611e..66ce141 100644
+--- a/crates/world/src/travel.rs
++++ b/crates/world/src/travel.rs
+@@ -81,7 +81,7 @@ impl WorldState {
+                     return Err(Rejection::NotIdle);
+                 }
+                 let ticks = self.travel_ticks(&e.region, to).ok_or(Rejection::NotLinked)?;
+-                let arrive_tick = self.tick.checked_add(u64::from(ticks)).expect("arrive_tick overflow");
++                let arrive_tick = self.tick.checked_add(u64::from(ticks) - 1).expect("arrive_tick overflow");
+                 let e = self.entities.get_mut(entity).expect("checked above");
+                 e.journey = Some(Journey { to: to.clone(), arrive_tick });
+                 Ok(())
