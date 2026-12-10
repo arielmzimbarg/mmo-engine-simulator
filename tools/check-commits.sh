@@ -1,26 +1,31 @@
 #!/usr/bin/env bash
-# Scope check for parallel work (CLAUDE.md "Parallel work").
+# Commit rules (CLAUDE.md section 6, "One project, separate crates").
 #
-# Checks every commit in <base>..<head> (default: main..HEAD):
-#   - On a front branch `front/<name>`, a commit touches only `crates/<name>/`,
-#     or it is a contract commit.
+# Checks every commit in <base>..<head> (default: @{upstream}..HEAD, the
+# commits not yet pushed; main..HEAD on a branch without an upstream):
+#   - A commit touches at most one front crate (crates/world, combat, items,
+#     content, client).
 #   - A contract commit touches only `crates/contracts/`, `docs/contracts.md`
 #     and `data/`, and changes the `CONTRACTS_VERSION` line in
-#     `crates/contracts/src/lib.rs`.
-#   - Any commit that touches contract paths must be a contract commit (on any
-#     branch, main included), so contract changes never ride along with code.
+#     `crates/contracts/src/lib.rs`. Any commit that touches contract paths
+#     must be a contract commit, so contract changes never ride along with code.
+# And, at <head>: no front crate depends on another front crate.
 #
 # Usage: bash tools/check-commits.sh [base] [head]
-# Exit code 0 if every commit passes.
+# Exit code 0 if everything passes.
 set -u
 cd "$(dirname "$0")/.."
 
-base=${1:-main}
+FRONTS="world combat items content client"
+
 head=${2:-HEAD}
-branch=$(git rev-parse --abbrev-ref "$head" 2>/dev/null || echo "")
-[ "$head" = "HEAD" ] || branch=$head
-front=""
-case "$branch" in front/*) front=${branch#front/};; esac
+if [ $# -ge 1 ]; then
+  base=$1
+elif base=$(git rev-parse --abbrev-ref --symbolic-full-name '@{upstream}' 2>/dev/null); then
+  :
+else
+  base=main
+fi
 
 is_contract_path() {
   case "$1" in crates/contracts/*|docs/contracts.md|data/*) return 0;; *) return 1;; esac
@@ -31,12 +36,12 @@ for c in $(git rev-list --reverse "$base..$head"); do
   n=$((n+1))
   subject=$(git log -1 --format=%s "$c")
   files=$(git diff-tree --no-commit-id --name-only -r --root "$c")
-  contract=0; other=0; outside=""
+  contract=0; other=0; touched=""
   for f in $files; do
     if is_contract_path "$f"; then contract=1; else other=1; fi
-    if [ -n "$front" ] && ! is_contract_path "$f"; then
-      case "$f" in "crates/$front/"*) ;; *) outside="$outside $f";; esac
-    fi
+    for fr in $FRONTS; do
+      case "$f" in "crates/$fr/"*) case " $touched " in *" $fr "*) ;; *) touched="$touched $fr";; esac;; esac
+    done
   done
   problems=""
   if [ $contract = 1 ]; then
@@ -44,8 +49,9 @@ for c in $(git rev-list --reverse "$base..$head"); do
     if ! git diff "$c^" "$c" -- crates/contracts/src/lib.rs 2>/dev/null | grep -q '^+pub const CONTRACTS_VERSION'; then
       problems="$problems; touches contracts but does not bump CONTRACTS_VERSION"
     fi
-  elif [ -n "$outside" ]; then
-    problems="$problems; front '$front' edits outside crates/$front/:$outside"
+  fi
+  if [ "$(echo $touched | wc -w)" -gt 1 ]; then
+    problems="$problems; touches more than one front crate:$touched"
   fi
   if [ -n "$problems" ]; then
     echo "FAIL ${c:0:9} $subject${problems}"; bad=$((bad+1))
@@ -53,5 +59,18 @@ for c in $(git rev-list --reverse "$base..$head"); do
     echo "ok   ${c:0:9} $subject"
   fi
 done
-echo "commits checked: $n, failing: $bad"
-[ $bad = 0 ]
+echo "commits checked: $n ($base..$head), failing: $bad"
+
+# Crate boundaries at <head>: a front's manifest names no other front.
+edges=0
+for fr in $FRONTS; do
+  manifest=$(git show "$head:crates/$fr/Cargo.toml" 2>/dev/null) || continue
+  for other in $FRONTS; do
+    [ "$other" = "$fr" ] && continue
+    if printf '%s\n' "$manifest" | grep -Eq "^[[:space:]]*game-$other[[:space:]]*[.=]"; then
+      echo "FAIL crate boundary: game-$fr depends on game-$other"; edges=$((edges+1))
+    fi
+  done
+done
+echo "front-to-front dependencies: $edges"
+[ $bad = 0 ] && [ $edges = 0 ]

@@ -1,4 +1,4 @@
-# CLAUDE.md — rules for every front
+# CLAUDE.md — rules for the whole project
 
 Turn-based RPG with a player-driven economy. Rust cargo workspace.
 
@@ -86,24 +86,23 @@ dev-dependencies). Internal path dependencies on `game-core`/`game-contracts` ar
 5. **End every step on checks with numbers**: tests passed, mutants caught/total,
    golden checksums, sample files round-tripped. Report them and stop.
 
-## 6. Parallel work
+## 6. One project, separate crates
 
-Each front works on its own branch, `front/<name>` (`front/world`,
-`front/combat`, `front/items`, `front/content`, `front/client`), branched from
-`main`. A separate checkout per front: `bash tools/worktrees.sh` creates
-`../game-<name>` worktrees for all five.
+All work happens on `main`, in one checkout. The crates stay separate: that is
+what keeps each part reviewable and testable on its own.
 
-- **A front edits only its own crate**, `crates/<name>/`. Nothing else: not
-  `game-core`, not another front, not `CLAUDE.md`, `Cargo.toml` or `tools/`.
-  Changes to shared code are requested from the owner and land on `main`.
+- **Crate boundaries hold.** A front depends only on `game-core` and
+  `game-contracts`, never on another front (table above). Shared logic goes in
+  `game-core`; shared data types go in `game-contracts`.
+- **One crate's work per commit.** A commit touches at most one front crate
+  (`crates/<front>/`). A change to `game-core` or `tools/` that a front needs
+  comes in its own commit before the front code that uses it.
 - **Contract changes go in their own commit.** A commit that touches
   `crates/contracts/`, `docs/contracts.md` or `data/` touches nothing else and
   bumps `CONTRACTS_VERSION` (with the docs and the re-pinned fingerprint). Code
-  that uses the new contract comes in a later commit. On a front branch such a
-  commit is a proposal: it lands on `main` only after the owner approves it, and
-  the other fronts rebase onto it.
-- `bash tools/check-commits.sh` checks both rules for every commit in
-  `main..HEAD` and must pass before a front branch is merged.
+  that uses the new contract comes in a later commit.
+- `bash tools/check-commits.sh` checks these rules for every commit not yet
+  pushed (`@{upstream}..HEAD`) and must pass before pushing.
 
 ## Commands
 
@@ -111,7 +110,7 @@ Each front works on its own branch, `front/<name>` (`front/world`,
 cargo test --workspace                       # all tests
 cargo clippy --workspace --all-targets       # determinism lints
 bash tools/mutants.sh                        # planted bugs must all be caught
-bash tools/check-commits.sh                  # scope rules for main..HEAD (section 6)
+bash tools/check-commits.sh                  # commit rules for unpushed commits (section 6)
 cargo run -p game-contracts --bin contracts-fmt -- [--check] data/sample
                                              # rewrite loose data files canonically
 ```
