@@ -296,9 +296,9 @@ impl<'a> Plan<'a> {
         if self.ready(me, Skill::FlameStrike) && can_land(target, Ailment::Burn) {
             return skill(Skill::FlameStrike, at);
         }
-        let bomb =
+        let inflicting =
             me.items.iter().find(|(_, c)| c.effect.inflicts.as_ref().is_some_and(|inf| can_land(target, inf.ailment)));
-        if let Some((item, _)) = bomb {
+        if let Some((item, _)) = inflicting {
             return Action::UseItem { item: item.clone(), target: at };
         }
 

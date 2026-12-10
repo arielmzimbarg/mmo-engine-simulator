@@ -169,8 +169,8 @@ pub mod kit {
         (s.id.clone(), ItemEffect::from_item(&s).inflicting(inf))
     }
     /// Offensive: 60% to stun for 1 turn.
-    pub fn stun_grenade() -> (ItemId, ItemEffect) {
-        let s = item("stun_grenade", ItemKind::Consumable, 0);
+    pub fn stun_charm() -> (ItemId, ItemEffect) {
+        let s = item("stun_charm", ItemKind::Consumable, 0);
         let inf = Infliction { ailment: Ailment::Stun, chance: Fixed::from_raw(6_000), turns: 1, power: 0 };
         (s.id.clone(), ItemEffect::from_item(&s).inflicting(inf))
     }
@@ -193,7 +193,7 @@ pub mod kit {
             smelling_salts(),
             pitch_flask(),
             sleep_powder(),
-            stun_grenade(),
+            stun_charm(),
             silence_dart(),
             echo_herb(),
         ]

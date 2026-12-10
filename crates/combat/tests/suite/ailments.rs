@@ -94,13 +94,13 @@ fn the_roll_is_one_draw_against_the_resisted_chance() {
 #[test]
 fn full_resistance_is_immunity_and_still_draws() {
     for seed in 0..50 {
-        let p = with(fighter(1, &stats(100, 1, 0, 9, 0)), sure("stun_grenade", Ailment::Stun, 1, 0), 1);
+        let p = with(fighter(1, &stats(100, 1, 0, 9, 0)), sure("stun_charm", Ailment::Stun, 1, 0), 1);
         let e = fighter(2, &stats(100, 1, 0, 1, 0)).with_resistance(Ailment::Stun, Fixed::ONE);
         let mut f = duel(p, e, seed);
         let mut expect = f.rng.clone();
         expect.below(10_000); // the stun roll
         expect.below(10_000); // the enemy's crit
-        play(&mut f, &[throw(P, "stun_grenade", E)]);
+        play(&mut f, &[throw(P, "stun_charm", E)]);
         assert_eq!(f.events[1], CombatEvent::AilmentResisted { source: P, target: E, ailment: Ailment::Stun });
         assert_eq!(f.rng, expect, "the roll is made even at chance 0");
         assert!(!f.enemies[0].has(Ailment::Stun));
@@ -208,16 +208,16 @@ fn reapplying_refreshes_instead_of_stacking() {
 
 #[test]
 fn a_stunned_fighter_loses_its_turns_then_acts_again() {
-    let p = with(fighter(1, &stats(100, 0, 0, 9, 0)), sure("stun_grenade", Ailment::Stun, 2, 0), 1);
+    let p = with(fighter(1, &stats(100, 0, 0, 9, 0)), sure("stun_charm", Ailment::Stun, 2, 0), 1);
     let mut f = duel(p, fighter(2, &stats(100, 5, 0, 1, 0)), 0);
-    play(&mut f, &[throw(P, "stun_grenade", E)]);
+    play(&mut f, &[throw(P, "stun_charm", E)]);
     play(&mut f, &[]);
     let mark = f.events.len();
     play(&mut f, &[]);
     assert_eq!(
         f.events[..mark],
         [
-            CombatEvent::ItemUsed { user: P, target: E, item: item_id("stun_grenade"), healed: 0 },
+            CombatEvent::ItemUsed { user: P, target: E, item: item_id("stun_charm"), healed: 0 },
             CombatEvent::AilmentApplied { source: P, target: E, ailment: Ailment::Stun, turns: 2 },
             CombatEvent::TurnLost { entity: E },
             dmg(P, E, 1),
@@ -231,9 +231,9 @@ fn a_stunned_fighter_loses_its_turns_then_acts_again() {
 
 #[test]
 fn hits_do_not_end_a_stun() {
-    let p = with(fighter(1, &stats(100, 3, 0, 9, 0)), sure("stun_grenade", Ailment::Stun, 2, 0), 1);
+    let p = with(fighter(1, &stats(100, 3, 0, 9, 0)), sure("stun_charm", Ailment::Stun, 2, 0), 1);
     let mut f = duel(p, fighter(2, &stats(100, 5, 0, 1, 0)), 0);
-    play(&mut f, &[throw(P, "stun_grenade", E)]);
+    play(&mut f, &[throw(P, "stun_charm", E)]);
     play(&mut f, &[]); // P hits the stunned enemy
     assert!(f.events.contains(&dmg(P, E, 3)));
     assert_eq!(f.events.iter().filter(|e| matches!(e, CombatEvent::TurnLost { .. })).count(), 2);
@@ -294,10 +294,10 @@ fn burn_does_not_wake_a_sleeper() {
 fn stunned_and_asleep_both_wear_down_on_one_lost_turn() {
     // P stuns (1 turn) and Q puts to sleep (1 turn) before the enemy's turn:
     // one lost turn, and both ailments end.
-    let p = with(fighter(1, &stats(100, 0, 0, 9, 0)), sure("stun_grenade", Ailment::Stun, 1, 0), 1);
+    let p = with(fighter(1, &stats(100, 0, 0, 9, 0)), sure("stun_charm", Ailment::Stun, 1, 0), 1);
     let q = with(fighter(3, &stats(100, 0, 0, 8, 0)), sure("sleep_powder", Ailment::Sleep, 1, 0), 1);
     let mut f = Fight::new(vec![p, q], vec![fighter(2, &stats(100, 5, 0, 1, 0))], rng(0));
-    play(&mut f, &[throw(P, "stun_grenade", E), throw(Q, "sleep_powder", E)]);
+    play(&mut f, &[throw(P, "stun_charm", E), throw(Q, "sleep_powder", E)]);
     assert_eq!(
         f.events[4..],
         [
@@ -312,9 +312,9 @@ fn stunned_and_asleep_both_wear_down_on_one_lost_turn() {
 fn orders_for_a_stunned_fighter_are_accepted_and_lost() {
     // Stun for 2 turns: round 1's turn is lost; in round 2 the enemy is still
     // stunned, its order is accepted, and lost with the turn.
-    let p = with(fighter(1, &stats(100, 0, 0, 9, 0)), sure("stun_grenade", Ailment::Stun, 2, 0), 1);
+    let p = with(fighter(1, &stats(100, 0, 0, 9, 0)), sure("stun_charm", Ailment::Stun, 2, 0), 1);
     let mut f = duel(p, fighter(2, &stats(100, 5, 0, 1, 0)), 0);
-    play(&mut f, &[throw(P, "stun_grenade", E)]);
+    play(&mut f, &[throw(P, "stun_charm", E)]);
     let order = Order::new(E, Action::Defend);
     assert_eq!(f.check(&order), Ok(()), "accepted: it might be cured first");
     let mark = f.events.len();
@@ -424,7 +424,7 @@ fn offensive_items_target_opponents_and_supportive_items_allies() {
 
 #[test]
 fn an_offensive_item_at_a_fallen_target_picks_another() {
-    // P kills enemy 21 first; Q's bomb aimed at it goes to enemy 22 instead.
+    // P kills enemy 21 first; Q's flask aimed at it goes to enemy 22 instead.
     let p = fighter(1, &stats(100, 50, 0, 9, 0));
     let q = with(fighter(3, &stats(100, 0, 0, 8, 0)), sure("pitch_flask", Ailment::Burn, 2, 3), 1);
     let enemies = vec![fighter(21, &stats(1, 0, 0, 1, 0)), fighter(22, &stats(100, 0, 0, 1, 0))];
@@ -458,7 +458,7 @@ fn an_infliction_chance_above_one_is_refused() {
 #[test]
 #[should_panic(expected = "at least 1 turn")]
 fn an_ailment_of_zero_turns_is_refused() {
-    let _ = with(fighter(1, &stats(10, 1, 0, 1, 0)), sure("stun_grenade", Ailment::Stun, 0, 0), 1);
+    let _ = with(fighter(1, &stats(10, 1, 0, 1, 0)), sure("stun_charm", Ailment::Stun, 0, 0), 1);
 }
 
 #[test]
@@ -680,9 +680,9 @@ fn a_lost_turn_also_wears_silence_down() {
     // ends, and the silence loses a turn as well.
     let p = fighter(1, &stats(100, 5, 0, 1, 0)).with_skill(game_combat::Skill::PowerStrike);
     let e = with(fighter(2, &stats(100, 1, 0, 9, 0)), sure("silence_dart", Ailment::Silence, 2, 0), 1);
-    let e2 = with(fighter(6, &stats(100, 1, 0, 8, 0)), sure("stun_grenade", Ailment::Stun, 1, 0), 1);
+    let e2 = with(fighter(6, &stats(100, 1, 0, 8, 0)), sure("stun_charm", Ailment::Stun, 1, 0), 1);
     let mut f = Fight::new(vec![p], vec![e, e2], rng(0));
-    play(&mut f, &[throw(E, "silence_dart", P), throw(EntityId(6), "stun_grenade", P)]);
+    play(&mut f, &[throw(E, "silence_dart", P), throw(EntityId(6), "stun_charm", P)]);
     assert_eq!(
         f.events[4..],
         [CombatEvent::TurnLost { entity: P }, CombatEvent::AilmentEnded { entity: P, ailment: Ailment::Stun }]

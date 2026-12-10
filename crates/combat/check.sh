@@ -91,13 +91,13 @@ ailments::an_echo_herb_ends_a_silence_before_the_turn|An ally's echo herb ends P
 ailments::an_infliction_chance_above_one_is_refused|An infliction chance above 1 is refused (panic).
 ailments::an_item_cannot_both_help_and_hinder|An item that both heals and inflicts is refused (panic).
 ailments::an_item_cures_an_ally|Smelling salts on a sleeping ally wake it (AilmentEnded) and it acts in the same round. Exact events.
-ailments::an_offensive_item_at_a_fallen_target_picks_another|A bomb aimed at an enemy killed earlier in the round goes to the other enemy.
+ailments::an_offensive_item_at_a_fallen_target_picks_another|A flask aimed at an enemy killed earlier in the round goes to the other enemy.
 ailments::carried_ailments_act_in_the_next_fight|A burn kept from a Keep fight acts in the next fight: it ticks at the start of P's turn, is credited to nobody (its source is absent), and a burn defeat is 'by' that absent source. Exact events.
 ailments::full_resistance_is_immunity_and_still_draws|Resistance 1: always AilmentResisted, and exactly the documented draws are made (the roll, then the enemy's crit).
 ailments::hits_do_not_end_a_stun|Hitting a stunned enemy does not end the stun: it still loses both turns.
 ailments::infliction_chance_is_chance_times_one_minus_resistance|infliction_chance examples: 0.6 / 0.3 / 0.375, immunity, 4-decimal rounding half away from zero, clamping.
 ailments::keep_leaves_ailments_in_the_final_state|With AilmentsAfterFight::Keep the burn (turns left, power, source) is still on P after the fight; the events are the same as with Clear.
-ailments::offensive_items_target_opponents_and_supportive_items_allies|A bomb at an ally or oneself is WrongSide, an aloe salve at an enemy is WrongSide; the right sides are accepted; a bomb with no target hits the only enemy.
+ailments::offensive_items_target_opponents_and_supportive_items_allies|A flask at an ally or oneself is WrongSide, an aloe salve at an enemy is WrongSide; the right sides are accepted; a flask with no target hits the only enemy.
 ailments::one_item_id_has_one_effect|Carrying the same item id with two different effects is refused (panic).
 ailments::orders_for_a_stunned_fighter_are_accepted_and_lost|An order for a stunned fighter passes check(); the turn is lost and the order (Defend) is not carried out.
 ailments::burn_can_defeat_and_the_igniter_gets_the_kill|Burn defeats the enemy at the start of its turn: Defeated by the thrower, XP to the thrower, damage credit = hp actually removed, contract events Damage + Defeated.
@@ -196,7 +196,7 @@ tactics::an_outleveled_enemy_flees_at_once_and_gives_no_xp|A level-1 enemy again
 tactics::brace_when_one_more_such_blow_would_defeat_it|Normal defends when jolted >= hp (not when jolted < hp); Hard defends even when low (it never panics); Easy never braces.
 tactics::decide_between_rounds_looks_at_the_next_round|Regression for a bug found while writing these tests: between rounds, decide() judges the next round. A PowerStrike coming off cooldown is predicted exactly in the round it becomes usable, and that is what the enemy then does.
 tactics::difficulty_is_ordered|Three match-ups, 400 seeds each, every enemy on the same level: player successes (enemies defeated or fled) are Wild >= Easy > Normal > Hard (e.g. 400/400/61/41). Keeps the difficulty ladder true when rules or constants are tuned.
-tactics::easy_attacks_the_weakest_and_never_uses_skills_or_items|Easy attacks the opponent with the fewest hp (ties: roster order) even when it knows skills and carries a bomb.
+tactics::easy_attacks_the_weakest_and_never_uses_skills_or_items|Easy attacks the opponent with the fewest hp (ties: roster order) even when it knows skills and carries a flask.
 tactics::every_level_retreats_from_opponents_far_above_it|Every level flees when the strongest active opponent is FLEE_LEVEL_GAP levels above, not one level short, and not because of a defeated strong opponent.
 tactics::hard_does_not_wake_sleepers_unless_it_can_finish_them|Hard targets an awake opponent over a sleeper it would only wake; Normal takes the sleeper (fewest hits); a sleeper one hit defeats is fine for Hard.
 tactics::hard_finishes_with_a_plain_attack|Hard attacks plainly when that defeats the target (keeping PowerStrike); Normal uses PowerStrike.

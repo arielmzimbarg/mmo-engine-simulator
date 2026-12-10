@@ -214,7 +214,7 @@ fn golden_checksum_ailment_fight() {
     assert_eq!(kinds.len(), 13);
     assert!(!f.events.iter().any(|e| matches!(e, CombatEvent::Revived { .. })));
     let got = (f.outcome.clone(), f.round, f.events.len(), Checksum::of(&f).to_string());
-    assert_eq!(got, (Outcome::Fled { side: Side::Enemies }, 36, 178, "60f2c24d44c9fe2d".to_string()));
+    assert_eq!(got, (Outcome::Fled { side: Side::Enemies }, 36, 178, "1a238e28ca63afbb".to_string()));
     // The enemies fled after losses: the survivors share the xp of those that fell.
     let pool: u64 = f.enemies.iter().filter(|e| e.is_defeated()).map(|e| u64::from(e.xp)).sum();
     assert!(pool > 0);

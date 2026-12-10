@@ -377,12 +377,12 @@ fn hard_finishes_with_a_plain_attack() {
 
 #[test]
 fn ailment_skills_and_items_only_where_they_can_land() {
-    let (bomb, bomb_effect) = kit::sleep_powder();
+    let (powder, powder_effect) = kit::sleep_powder();
     let e = enemy(Tactics::Normal)
         .with_skill(Skill::ShieldBash)
         .with_skill(Skill::FlameStrike)
         .with_skill(Skill::PowerStrike)
-        .with_item_effect(bomb, bomb_effect, 1);
+        .with_item_effect(powder, powder_effect, 1);
     let decide = |t: Fighter| fight(vec![t], vec![e.clone()]).decide(E);
     assert_eq!(decide(target(1, 100, 0)), skill(Skill::ShieldBash, Some(P1)));
     let mut t = target(1, 100, 0);
